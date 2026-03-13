@@ -1,0 +1,1063 @@
+{
+  "_comment": "Non-placeable items: resources, refined materials, components, tools, fluids. Buildings are in buildings.json.",
+  "iron_ore": {
+	"name": "Iron Ore",
+	"category": "RAW_RESOURCE",
+	"stack_size": 50,
+	"color": [
+	  0.55,
+	  0.35,
+	  0.2
+	],
+	"icon": "res://assets/icons/items/iron_ore.png",
+	"icon_fallback": "res://assets/icons/generic_resource.png",
+	"description": "Raw iron ore. Smelt to produce iron plates.",
+	"resource_type": "IRON_ORE",
+	"smelts_into": "iron_plate",
+	"smelt_time": 0.5,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "copper_ore": {
+	"name": "Copper Ore",
+	"category": "RAW_RESOURCE",
+	"stack_size": 50,
+	"color": [
+	  0.8,
+	  0.45,
+	  0.2
+	],
+	"icon": "res://assets/icons/items/copper_ore.png",
+	"icon_fallback": "res://assets/icons/generic_resource.png",
+	"description": "Raw copper ore. Smelt to produce copper plates.",
+	"resource_type": "COPPER_ORE",
+	"smelts_into": "copper_plate",
+	"smelt_time": 3.5,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "coal": {
+	"name": "Coal",
+	"category": "RAW_RESOURCE",
+	"stack_size": 50,
+	"color": [
+	  0.15,
+	  0.13,
+	  0.12
+	],
+	"icon": "res://assets/icons/items/coal.png",
+	"icon_fallback": "res://assets/icons/generic_resource.png",
+	"description": "Fossil fuel. Powers steam engines and smelts ores.",
+	"resource_type": "COAL",
+	"fuel_value": 8000000,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "stone": {
+	"name": "Stone",
+	"category": "RAW_RESOURCE",
+	"stack_size": 50,
+	"color": [
+	  0.58,
+	  0.58,
+	  0.56
+	],
+	"icon": "res://assets/icons/items/stone.png",
+	"icon_fallback": "res://assets/icons/generic_resource.png",
+	"description": "Rough stone. Used in basic construction.",
+	"resource_type": "STONE_DEPOSIT",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "sand": {
+	"name": "Sand",
+	"category": "RAW_RESOURCE",
+	"stack_size": 50,
+	"color": [
+	  0.82,
+	  0.75,
+	  0.56
+	],
+	"icon": "res://assets/icons/items/sand.png",
+	"icon_fallback": "res://assets/icons/generic_resource.png",
+	"description": "Fine sand. Used to make glass and silicon wafers.",
+	"resource_type": "SAND_DEPOSIT",
+	"smelts_into": "glass",
+	"smelt_time": 3,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "silver_ore": {
+	"name": "Silver Ore",
+	"category": "RAW_RESOURCE",
+	"stack_size": 25,
+	"color": [
+	  0.75,
+	  0.75,
+	  0.82
+	],
+	"icon": "res://assets/icons/items/silver_ore.png",
+	"icon_fallback": "res://assets/icons/generic_resource.png",
+	"description": "Rare silver ore. Essential for advanced circuits.",
+	"resource_type": "SILVER_ORE",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "gold_ore": {
+	"name": "Gold Ore",
+	"category": "RAW_RESOURCE",
+	"stack_size": 10,
+	"color": [
+	  0.95,
+	  0.82,
+	  0.1
+	],
+	"icon": "res://assets/icons/items/gold_ore.png",
+	"icon_fallback": "res://assets/icons/generic_resource.png",
+	"description": "Very rare gold ore. Required for the most advanced technology.",
+	"resource_type": "GOLD_ORE",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "wood_log": {
+	"name": "Wood Log",
+	"category": "RAW_RESOURCE",
+	"stack_size": 50,
+	"color": [
+	  0.45,
+	  0.3,
+	  0.18
+	],
+	"icon": "res://assets/icons/items/wood_log.png",
+	"icon_fallback": "res://assets/icons/generic_resource.png",
+	"description": "Raw timber. Versatile building material and fuel.",
+	"fuel_value": 4000000,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "water": {
+	"name": "Water",
+	"category": "FLUID",
+	"stack_size": 1,
+	"color": [
+	  0.2,
+	  0.55,
+	  0.9
+	],
+	"icon": "res://assets/icons/items/water.png",
+	"icon_fallback": "res://assets/icons/generic_fluid.png",
+	"description": "Water. Required for many industrial processes.",
+	"fluid": true,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "crude_oil": {
+	"name": "Crude Oil",
+	"category": "FLUID",
+	"stack_size": 1,
+	"color": [
+	  0.1,
+	  0.08,
+	  0.08
+	],
+	"icon": "res://assets/icons/items/crude_oil.png",
+	"icon_fallback": "res://assets/icons/generic_fluid.png",
+	"description": "Unrefined oil. Requires an oil refinery to process.",
+	"resource_type": "OIL",
+	"fluid": true,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "iron_plate": {
+	"name": "Iron Plate",
+	"category": "REFINED",
+	"stack_size": 100,
+	"color": [
+	  0.65,
+	  0.65,
+	  0.68
+	],
+	"icon": "res://assets/icons/items/iron_plate.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Smelted iron. The most commonly used construction material.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "copper_plate": {
+	"name": "Copper Plate",
+	"category": "REFINED",
+	"stack_size": 100,
+	"color": [
+	  0.85,
+	  0.52,
+	  0.22
+	],
+	"icon": "res://assets/icons/items/copper_plate.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Smelted copper. Used in wiring and electronics.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "steel_plate": {
+	"name": "Steel Plate",
+	"category": "REFINED",
+	"stack_size": 100,
+	"color": [
+	  0.5,
+	  0.55,
+	  0.6
+	],
+	"icon": "res://assets/icons/items/steel_plate.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Refined steel alloy. Stronger than iron, required for advanced buildings.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "glass": {
+	"name": "Glass",
+	"category": "REFINED",
+	"stack_size": 50,
+	"color": [
+	  0.72,
+	  0.92,
+	  0.98
+	],
+	"icon": "res://assets/icons/items/glass.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Melted sand formed into sheets. Used in solar panels and labs.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "silicon_wafer": {
+	"name": "Silicon Wafer",
+	"category": "REFINED",
+	"stack_size": 25,
+	"color": [
+	  0.5,
+	  0.5,
+	  0.6
+	],
+	"icon": "res://assets/icons/items/silicon_wafer.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Purified silicon from sand. The base for all microelectronics.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "silver_bar": {
+	"name": "Silver Bar",
+	"category": "REFINED",
+	"stack_size": 25,
+	"color": [
+	  0.85,
+	  0.85,
+	  0.9
+	],
+	"icon": "res://assets/icons/items/silver_bar.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Refined silver. Excellent conductor for advanced circuits.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "gold_bar": {
+	"name": "Gold Bar",
+	"category": "REFINED",
+	"stack_size": 10,
+	"color": [
+	  1.0,
+	  0.85,
+	  0.1
+	],
+	"icon": "res://assets/icons/items/gold_bar.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Pure gold. Used in the highest-tier technology.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "wood_plank": {
+	"name": "Wood Plank",
+	"category": "REFINED",
+	"stack_size": 50,
+	"color": [
+	  0.6,
+	  0.42,
+	  0.25
+	],
+	"icon": "res://assets/icons/items/wood_plank.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Processed timber. Basic construction material.",
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 1.0,
+	"recipe": {
+	  "inputs": {
+		"wood_log": 2
+	  },
+	  "outputs": {
+		"wood_plank": 2
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 1,
+	"col": 1
+  },
+  "stone_brick": {
+	"name": "Stone Brick",
+	"category": "REFINED",
+	"stack_size": 100,
+	"color": [
+	  0.65,
+	  0.6,
+	  0.55
+	],
+	"icon": "res://assets/icons/items/stone_brick.png",
+	"icon_fallback": "res://assets/icons/generic_refined.png",
+	"description": "Shaped stone bricks. Used for construction and flooring.",
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 1.5,
+	"recipe": {
+	  "inputs": {
+		"stone": 2
+	  },
+	  "outputs": {
+		"stone_brick": 2
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 1,
+	"col": 2
+  },
+  "petroleum_gas": {
+	"name": "Petroleum Gas",
+	"category": "FLUID",
+	"stack_size": 1,
+	"color": [
+	  0.7,
+	  0.9,
+	  0.7
+	],
+	"icon": "res://assets/icons/items/petroleum_gas.png",
+	"icon_fallback": "res://assets/icons/generic_fluid.png",
+	"description": "Refined petroleum gas. Fuel for combustion generators.",
+	"fluid": true,
+	"fuel_value": 10000000,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "lubricant": {
+	"name": "Lubricant",
+	"category": "FLUID",
+	"stack_size": 1,
+	"color": [
+	  0.3,
+	  0.7,
+	  0.3
+	],
+	"icon": "res://assets/icons/items/lubricant.png",
+	"icon_fallback": "res://assets/icons/generic_fluid.png",
+	"description": "Industrial lubricant. Required for fast machinery.",
+	"fluid": true,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "copper_wire": {
+	"name": "Copper Wire",
+	"category": "COMPONENT",
+	"stack_size": 200,
+	"color": [
+	  0.9,
+	  0.55,
+	  0.2
+	],
+	"icon": "res://assets/icons/items/copper_wire.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Copper wire for electrical connections.",
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 0.5,
+	"recipe": {
+	  "inputs": {
+		"copper_plate": 1
+	  },
+	  "outputs": {
+		"copper_wire": 2
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 1,
+	"col": 3
+  },
+  "iron_rod": {
+	"name": "Iron Rod",
+	"category": "COMPONENT",
+	"stack_size": 100,
+	"color": [
+	  0.6,
+	  0.6,
+	  0.62
+	],
+	"icon": "res://assets/icons/items/iron_rod.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Machined iron rod. Structural component.",
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 0.5,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 1
+	  },
+	  "outputs": {
+		"iron_rod": 2
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 1,
+	"col": 4
+  },
+  "iron_gear": {
+	"name": "Iron Gear Wheel",
+	"category": "COMPONENT",
+	"stack_size": 100,
+	"color": [
+	  0.55,
+	  0.58,
+	  0.62
+	],
+	"icon": "res://assets/icons/items/iron_gear.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Precision gear. Used in most mechanical buildings.",
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 0.5,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 2
+	  },
+	  "outputs": {
+		"iron_gear": 1
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 1,
+	"col": 5
+  },
+  "circuit_board": {
+	"name": "Circuit Board",
+	"category": "COMPONENT",
+	"stack_size": 50,
+	"color": [
+	  0.2,
+	  0.55,
+	  0.25
+	],
+	"icon": "res://assets/icons/items/circuit_board.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Basic circuit board. Foundation of electronic components.",
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 1.5,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 1,
+		"copper_wire": 3
+	  },
+	  "outputs": {
+		"circuit_board": 1
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 2,
+	"col": 1
+  },
+  "advanced_circuit": {
+	"name": "Advanced Circuit",
+	"category": "COMPONENT",
+	"stack_size": 25,
+	"color": [
+	  0.8,
+	  0.2,
+	  0.2
+	],
+	"icon": "res://assets/icons/items/advanced_circuit.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Complex circuit board with silver traces. Needed for advanced tech.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 3.0,
+	"recipe": {
+	  "inputs": {
+		"circuit_board": 2,
+		"silver_bar": 1,
+		"copper_wire": 4
+	  },
+	  "outputs": {
+		"advanced_circuit": 1
+	  }
+	},
+	"row": 99,
+	"col": 99
+  },
+  "computer_chip": {
+	"name": "Computer Chip",
+	"category": "COMPONENT",
+	"stack_size": 10,
+	"color": [
+	  0.2,
+	  0.2,
+	  0.8
+	],
+	"icon": "res://assets/icons/items/computer_chip.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "High-density integrated circuit. The pinnacle of electronics.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"advanced_circuit": 2,
+		"silicon_wafer": 2,
+		"gold_bar": 1
+	  },
+	  "outputs": {
+		"computer_chip": 1
+	  }
+	},
+	"row": 99,
+	"col": 99
+  },
+  "electric_motor": {
+	"name": "Electric Motor",
+	"category": "COMPONENT",
+	"stack_size": 25,
+	"color": [
+	  0.4,
+	  0.4,
+	  0.8
+	],
+	"icon": "res://assets/icons/items/electric_motor.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Compact electric motor. Powers many machines.",
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 2.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 2,
+		"copper_wire": 4,
+		"iron_rod": 2
+	  },
+	  "outputs": {
+		"electric_motor": 1
+	  }
+	},
+	"row": 99,
+	"col": 99
+  },
+  "battery_cell": {
+	"name": "Battery Cell",
+	"category": "POWER",
+	"stack_size": 50,
+	"color": [
+	  0.2,
+	  0.8,
+	  0.4
+	],
+	"icon": "res://assets/icons/items/battery_cell.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Rechargeable battery cell. Stores 5 MJ of energy. Equip: +50 kJ battery capacity.",
+	"energy_capacity": 5000000,
+	"equip_slot": "battery",
+	"equip_battery": 50000.0,
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 2.5,
+	"recipe": {
+	  "inputs": {
+		"copper_plate": 1,
+		"iron_plate": 1
+	  },
+	  "outputs": {
+		"battery_cell": 1
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 2,
+	"col": 2
+  },
+  "solar_cell": {
+	"name": "Solar Cell",
+	"category": "COMPONENT",
+	"stack_size": 20,
+	"color": [
+	  0.15,
+	  0.25,
+	  0.7
+	],
+	"icon": "res://assets/icons/items/solar_cell.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Photovoltaic cell. Equip: +30 W solar generation.",
+	"equip_slot": "solar",
+	"equip_solar": 30.0,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 3.0,
+	"recipe": {
+	  "inputs": {
+		"glass": 2,
+		"silicon_wafer": 1,
+		"copper_wire": 2
+	  },
+	  "outputs": {
+		"solar_cell": 1
+	  }
+	},
+	"row": 99,
+	"col": 99
+  },
+  "pipe_section": {
+	"name": "Pipe Section",
+	"category": "COMPONENT",
+	"stack_size": 100,
+	"color": [
+	  0.6,
+	  0.6,
+	  0.65
+	],
+	"icon": "res://assets/icons/items/pipe_section.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Connectable pipe for transporting fluids.",
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 0.5,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 1
+	  },
+	  "outputs": {
+		"pipe_section": 2
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 2,
+	"col": 3
+  },
+  "research_pack_1": {
+	"name": "Basic Research Pack",
+	"category": "COMPONENT",
+	"stack_size": 200,
+	"color": [
+	  0.5,
+	  0.3,
+	  0.8
+	],
+	"icon": "res://assets/icons/items/research_pack_1.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Basic research pack consumed by Research Labs.",
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"copper_plate": 1,
+		"iron_plate": 1
+	  },
+	  "outputs": {
+		"research_pack_1": 1
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 4,
+	"col": 1
+  },
+  "basic_drill": {
+	"name": "Basic Drill",
+	"category": "TOOL",
+	"stack_size": 1,
+	"color": [
+	  0.7,
+	  0.45,
+	  0.2
+	],
+	"icon": "res://assets/icons/items/basic_drill.png",
+	"icon_fallback": "res://assets/icons/generic_tool.png",
+	"description": "A handheld drill. Equip: 2× mining speed.",
+	"mining_speed": 1.0,
+	"mining_power": 10.0,
+	"equip_slot": "tool",
+	"equip_mining_speed": 2.0,
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 3,
+		"iron_gear": 2,
+		"wood_plank": 2
+	  },
+	  "outputs": {
+		"basic_drill": 1
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 3,
+	"col": 1
+  },
+  "advanced_drill": {
+	"name": "Advanced Drill",
+	"category": "TOOL",
+	"stack_size": 1,
+	"color": [
+	  0.6,
+	  0.6,
+	  0.9
+	],
+	"icon": "res://assets/icons/items/advanced_drill.png",
+	"icon_fallback": "res://assets/icons/generic_tool.png",
+	"description": "Precision electric drill. Equip: 5× mining speed.",
+	"mining_speed": 3.0,
+	"mining_power": 30.0,
+	"equip_slot": "tool",
+	"equip_mining_speed": 5.0,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 10.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 2,
+		"iron_gear": 4,
+		"circuit_board": 2
+	  },
+	  "outputs": {
+		"advanced_drill": 1
+	  }
+	},
+	"row": 99,
+	"col": 99
+  },
+  "servo_legs": {
+	"name": "Servo Legs Mk1",
+	"category": "TOOL",
+	"stack_size": 1,
+	"color": [
+	  0.3,
+	  0.55,
+	  0.8
+	],
+	"icon": "res://assets/icons/items/servo_legs.png",
+	"icon_fallback": "res://assets/icons/generic_tool.png",
+	"description": "Servo-assisted leg augments. Equip: +50% movement speed.",
+	"equip_slot": "legs",
+	"equip_move_speed": 1.5,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 10.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 3,
+		"electric_motor": 2,
+		"circuit_board": 2
+	  },
+	  "outputs": {
+		"servo_legs": 1
+	  }
+	},
+	"row": 99,
+	"col": 99
+  },
+  "exo_frame": {
+	"name": "Basic Exosuit",
+	"category": "TOOL",
+	"stack_size": 1,
+	"color": [
+	  0.55,
+	  0.6,
+	  0.7
+	],
+	"icon": "res://assets/icons/items/exo_frame.png",
+	"icon_fallback": "res://assets/icons/generic_tool.png",
+	"description": "Lightweight exosuit frame. Equip: +100 kJ battery capacity.",
+	"equip_slot": "exosuit",
+	"equip_battery": 100000.0,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 15.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 5,
+		"iron_gear": 3,
+		"battery_cell": 2
+	  },
+	  "outputs": {
+		"exo_frame": 1
+	  }
+	},
+	"row": 99,
+	"col": 99
+  },
+  "axe": {
+	"name": "Axe",
+	"category": "TOOL",
+	"stack_size": 1,
+	"color": [
+	  0.65,
+	  0.55,
+	  0.4
+	],
+	"icon": "res://assets/icons/items/axe.png",
+	"icon_fallback": "res://assets/icons/generic_tool.png",
+	"description": "A basic axe for cutting trees.",
+	"harvesting_speed": 1.0,
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 3.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 2,
+		"wood_plank": 2
+	  },
+	  "outputs": {
+		"axe": 1
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 3,
+	"col": 2
+  },
+  "wrench": {
+	"name": "Wrench",
+	"category": "TOOL",
+	"stack_size": 1,
+	"color": [
+	  0.7,
+	  0.65,
+	  0.55
+	],
+	"icon": "res://assets/icons/items/wrench.png",
+	"icon_fallback": "res://assets/icons/generic_tool.png",
+	"description": "Required to repair damaged buildings.",
+	"repair_speed": 1.0,
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 3.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 2
+	  },
+	  "outputs": {
+		"wrench": 1
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 3,
+	"col": 3
+  },
+  "_comment_power_cells": "Power cells: uncharged versions are crafted, charged versions come from charger buildings.",
+  "mini_power_cell_empty": {
+	"name": "Mini Power Cell (Empty)",
+	"category": "POWER",
+	"stack_size": 20,
+	"color": [
+	  0.38,
+	  0.38,
+	  0.45
+	],
+	"icon": "res://assets/icons/items/mini_power_cell_empty.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Empty mini power cell. Insert into a Wind Generator to charge it. Each cell holds 50 kJ.",
+	"cell_energy": 0,
+	"placeable": false,
+	"hand_craftable": true,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 2,
+		"copper_plate": 1
+	  },
+	  "outputs": {
+		"mini_power_cell_empty": 1
+	  }
+	},
+	"craft_tab": "Items",
+	"row": 2,
+	"col": 4
+  },
+  "mini_power_cell": {
+	"name": "Mini Power Cell",
+	"category": "POWER",
+	"stack_size": 20,
+	"color": [
+	  0.2,
+	  0.9,
+	  0.5
+	],
+	"icon": "res://assets/icons/items/mini_power_cell.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Fully charged mini power cell. Provides 50 kJ. Insert into a Mining Drill or Assembler.",
+	"cell_energy": 50000,
+	"is_power_cell": true,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "small_power_cell_empty": {
+	"name": "Small Power Cell (Empty)",
+	"category": "POWER",
+	"stack_size": 10,
+	"color": [
+	  0.3,
+	  0.3,
+	  0.5
+	],
+	"icon": "res://assets/icons/items/small_power_cell_empty.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Empty small power cell. Holds 200 kJ when charged.",
+	"cell_energy": 0,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "small_power_cell": {
+	"name": "Small Power Cell",
+	"category": "POWER",
+	"stack_size": 10,
+	"color": [
+	  0.15,
+	  0.85,
+	  0.6
+	],
+	"icon": "res://assets/icons/items/small_power_cell.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Fully charged small power cell. Provides 200 kJ to buildings.",
+	"cell_energy": 200000,
+	"is_power_cell": true,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "medium_power_cell_empty": {
+	"name": "Medium Power Cell (Empty)",
+	"category": "POWER",
+	"stack_size": 5,
+	"color": [
+	  0.28,
+	  0.28,
+	  0.55
+	],
+	"icon": "res://assets/icons/items/medium_power_cell_empty.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Empty medium power cell. Holds 1 MJ when charged.",
+	"cell_energy": 0,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  },
+  "medium_power_cell": {
+	"name": "Medium Power Cell",
+	"category": "POWER",
+	"stack_size": 5,
+	"color": [
+	  0.1,
+	  0.8,
+	  0.7
+	],
+	"icon": "res://assets/icons/items/medium_power_cell.png",
+	"icon_fallback": "res://assets/icons/generic_component.png",
+	"description": "Fully charged medium power cell. Provides 1 MJ to buildings.",
+	"cell_energy": 1000000,
+	"is_power_cell": true,
+	"placeable": false,
+	"hand_craftable": false,
+	"craft_time": 0.0,
+	"recipe": null,
+	"row": 99,
+	"col": 99
+  }
+}

@@ -1,0 +1,2051 @@
+{
+  "_comment": "Buildings are also inventory items. 'placeable':true distinguishes them. 'recipe' is how to craft the item. 'animated':true means the sprite uses an AnimationPlayer. Sprite/icon paths use icon_fallback/sprite_fallback for when assets don't exist yet.",
+  "mining_drill": {
+	"name": "Mining Drill",
+	"category": "MINING",
+	"stack_size": 25,
+	"color": [
+	  0.55,
+	  0.42,
+	  0.28
+	],
+	"icon": "res://assets/icons/buildings/mining_drill.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Mines any ore resource automatically. Requires charged Mini Power Cells. Insert cells in, ore comes out.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  2
+	],
+	"power_role": "CONSUMER",
+	"power_req": 417,
+	"cell_powered": true,
+	"rotatable": true,
+	"has_input": true,
+	"input_slots": 1,
+	"has_output": true,
+	"output_slots": 1,
+	"is_miner": true,
+	"mining_speed": 0.5,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/mining_drill.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": true,
+	"craft_time": 3.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 3,
+		"iron_gear": 3,
+		"stone_brick": 3
+	  },
+	  "outputs": {
+		"mining_drill": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 4,
+	"col": 1
+  },
+  "electric_mining_drill": {
+	"name": "Electric Mining Drill",
+	"category": "MINING",
+	"stack_size": 5,
+	"color": [
+	  0.25,
+	  0.42,
+	  0.68
+	],
+	"icon": "res://assets/icons/buildings/electric_mining_drill.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "High-speed electric drill. Mines twice as fast. Requires charged power cells.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  2
+	],
+	"power_role": "CONSUMER",
+	"power_req": 1667,
+	"cell_powered": true,
+	"rotatable": true,
+	"has_input": true,
+	"input_slots": 1,
+	"has_output": true,
+	"output_slots": 1,
+	"is_miner": true,
+	"mining_speed": 1.0,
+	"requires_research": "advanced_mining",
+	"sprite": "res://assets/sprites/buildings/electric_mining_drill.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 5,
+		"iron_gear": 5,
+		"circuit_board": 3
+	  },
+	  "outputs": {
+		"electric_mining_drill": 1
+	  }
+	},
+	"craft_tab": "Mining",
+	"row": 1,
+	"col": 1
+  },
+  "oil_driller": {
+	"name": "Oil Driller",
+	"category": "MINING",
+	"stack_size": 3,
+	"color": [
+	  0.1,
+	  0.08,
+	  0.08
+	],
+	"icon": "res://assets/icons/buildings/oil_driller.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Pumps crude oil from underground oil deposits. Outputs a fluid.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 200000,
+	"rotatable": false,
+	"has_output": true,
+	"fluid_out": true,
+	"output_slots": 1,
+	"produces": "crude_oil",
+	"mining_speed": 1.0,
+	"requires_ore": "OIL",
+	"can_place_on": [
+	  "SAND",
+	  "GRASS",
+      "DIRT"
+	],
+	"requires_research": "oil_processing",
+	"sprite": "res://assets/sprites/buildings/oil_driller.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/oil_driller_idle.tres",
+	  "working": "res://assets/animations/oil_driller_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 10.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 15,
+		"iron_gear": 10,
+		"circuit_board": 10,
+		"pipe_section": 10
+	  },
+	  "outputs": {
+		"oil_driller": 1
+	  }
+	},
+	"craft_tab": "Mining",
+	"row": 1,
+	"col": 2
+  },
+  "water_pump": {
+	"name": "Water Pump",
+	"category": "MINING",
+	"stack_size": 5,
+	"color": [
+	  0.2,
+	  0.55,
+	  0.9
+	],
+	"icon": "res://assets/icons/buildings/water_pump.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Pumps water from lakes and rivers. Place on shallow water.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  2
+	],
+	"power_role": "CONSUMER",
+	"power_req": 30000,
+	"rotatable": false,
+	"has_output": true,
+	"fluid_out": true,
+	"output_slots": 1,
+	"produces": "water",
+	"mining_speed": 5.0,
+	"can_place_on": [
+      "SHALLOW_WATER"
+	],
+	"requires_research": "fluid_handling",
+	"sprite": "res://assets/sprites/buildings/water_pump.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/water_pump_idle.tres",
+	  "working": "res://assets/animations/water_pump_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 10,
+		"iron_gear": 5,
+		"pipe_section": 5
+	  },
+	  "outputs": {
+		"water_pump": 1
+	  }
+	},
+	"craft_tab": "Mining",
+	"row": 1,
+	"col": 3
+  },
+  "forester": {
+	"name": "Forester",
+	"category": "MINING",
+	"stack_size": 3,
+	"color": [
+	  0.22,
+	  0.45,
+	  0.2
+	],
+	"icon": "res://assets/icons/buildings/forester.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Manages a forested area. Harvests mature trees and plants saplings.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 50000,
+	"has_output": true,
+	"output_slots": 1,
+	"produces": "wood_log",
+	"drone_managed": true,
+	"harvest_radius": 10,
+	"requires_research": "forestry",
+	"sprite": "res://assets/sprites/buildings/forester.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 8.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 5,
+		"iron_gear": 3,
+		"wood_plank": 10,
+		"circuit_board": 2
+	  },
+	  "outputs": {
+		"forester": 1
+	  }
+	},
+	"craft_tab": "Mining",
+	"row": 1,
+	"col": 4
+  },
+  "stone_smelter": {
+	"name": "Stone Smelter",
+	"category": "PROCESSING",
+	"stack_size": 5,
+	"color": [
+	  0.6,
+	  0.52,
+	  0.42
+	],
+	"icon": "res://assets/icons/buildings/stone_smelter.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "A basic smelter built from stone. Burns coal/wood to smelt ores. No electricity required.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  2
+	],
+	"power_role": "CONSUMER",
+	"power_req": 0,
+	"uses_fuel": true,
+	"has_input": true,
+	"has_output": true,
+	"input_slots": 2,
+	"output_slots": 1,
+	"smelting_speed": 0.3,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/stone_smelter.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/stone_smelter_idle.tres",
+	  "working": "res://assets/animations/stone_smelter_working.tres"
+	},
+	"hand_craftable": true,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"stone_brick": 8,
+		"wood_plank": 4
+	  },
+	  "outputs": {
+		"stone_smelter": 1
+	  }
+	},
+	"craft_tab": "Processing",
+	"row": 1,
+	"col": 1
+  },
+  "electric_smelter": {
+	"name": "Electric Smelter",
+	"category": "PROCESSING",
+	"stack_size": 3,
+	"color": [
+	  0.55,
+	  0.6,
+	  0.68
+	],
+	"icon": "res://assets/icons/buildings/electric_smelter.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "An efficient electric smelter. Faster than stone smelters. Requires charged power cells.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 180000,
+	"cell_powered": true,
+	"has_input": true,
+	"has_output": true,
+	"input_slots": 2,
+	"output_slots": 1,
+	"smelting_speed": 1.0,
+	"requires_research": "electric_smelting",
+	"sprite": "res://assets/sprites/buildings/electric_smelter.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/electric_smelter_idle.tres",
+	  "working": "res://assets/animations/electric_smelter_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 8.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 10,
+		"iron_gear": 5,
+		"copper_wire": 8,
+		"stone_brick": 10
+	  },
+	  "outputs": {
+		"electric_smelter": 1
+	  }
+	},
+	"craft_tab": "Processing",
+	"row": 1,
+	"col": 2
+  },
+  "assembler_mk1": {
+	"name": "Assembler Mk1",
+	"category": "PROCESSING",
+	"stack_size": 3,
+	"color": [
+	  0.35,
+	  0.55,
+	  0.42
+	],
+	"icon": "res://assets/icons/buildings/assembler_mk1.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Basic automated assembler. Crafts items from components. Requires charged power cells.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 75000,
+	"cell_powered": true,
+	"has_input": true,
+	"has_output": true,
+	"input_slots": 3,
+	"output_slots": 1,
+	"crafting_speed": 0.5,
+	"requires_research": "basic_automation",
+	"sprite": "res://assets/sprites/buildings/assembler_mk1.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/assembler_mk1_idle.tres",
+	  "working": "res://assets/animations/assembler_mk1_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 10.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 9,
+		"iron_gear": 5,
+		"copper_wire": 9
+	  },
+	  "outputs": {
+		"assembler_mk1": 1
+	  }
+	},
+	"craft_tab": "Processing",
+	"row": 1,
+	"col": 3
+  },
+  "assembler_mk2": {
+	"name": "Assembler Mk2",
+	"category": "PROCESSING",
+	"stack_size": 3,
+	"color": [
+	  0.35,
+	  0.42,
+	  0.75
+	],
+	"icon": "res://assets/icons/buildings/assembler_mk2.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Improved assembler. Faster crafting speed and more input slots. Requires charged power cells.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 150000,
+	"cell_powered": true,
+	"has_input": true,
+	"has_output": true,
+	"input_slots": 4,
+	"output_slots": 2,
+	"crafting_speed": 0.75,
+	"requires_research": "advanced_automation",
+	"sprite": "res://assets/sprites/buildings/assembler_mk2.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/assembler_mk2_idle.tres",
+	  "working": "res://assets/animations/assembler_mk2_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 15.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 2,
+		"iron_gear": 5,
+		"circuit_board": 3
+	  },
+	  "outputs": {
+		"assembler_mk2": 1
+	  }
+	},
+	"craft_tab": "Processing",
+	"row": 1,
+	"col": 4
+  },
+  "assembler_mk3": {
+	"name": "Assembler Mk3",
+	"category": "PROCESSING",
+	"stack_size": 3,
+	"color": [
+	  0.65,
+	  0.35,
+	  0.75
+	],
+	"icon": "res://assets/icons/buildings/assembler_mk3.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "High-end assembler. Can craft nearly anything at high speed. Requires charged power cells.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 375000,
+	"cell_powered": true,
+	"has_input": true,
+	"has_output": true,
+	"input_slots": 6,
+	"output_slots": 3,
+	"crafting_speed": 1.25,
+	"requires_research": "mk3_automation",
+	"sprite": "res://assets/sprites/buildings/assembler_mk3.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/assembler_mk3_idle.tres",
+	  "working": "res://assets/animations/assembler_mk3_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 20.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 4,
+		"advanced_circuit": 4,
+		"electric_motor": 4
+	  },
+	  "outputs": {
+		"assembler_mk3": 1
+	  }
+	},
+	"craft_tab": "Processing",
+	"row": 1,
+	"col": 5
+  },
+  "chemical_plant": {
+	"name": "Chemical Plant",
+	"category": "PROCESSING",
+	"stack_size": 3,
+	"color": [
+	  0.35,
+	  0.62,
+	  0.58
+	],
+	"icon": "res://assets/icons/buildings/chemical_plant.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Processes fluids and solids into chemicals and refined products.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 210000,
+	"has_input": true,
+	"has_output": true,
+	"input_slots": 3,
+	"output_slots": 2,
+	"fluid_in": true,
+	"fluid_out": true,
+	"requires_research": "chemical_engineering",
+	"sprite": "res://assets/sprites/buildings/chemical_plant.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/chemical_plant_idle.tres",
+	  "working": "res://assets/animations/chemical_plant_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 20.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 5,
+		"iron_gear": 5,
+		"circuit_board": 5,
+		"pipe_section": 5
+	  },
+	  "outputs": {
+		"chemical_plant": 1
+	  }
+	},
+	"craft_tab": "Processing",
+	"row": 2,
+	"col": 1
+  },
+  "oil_refinery": {
+	"name": "Oil Refinery",
+	"category": "PROCESSING",
+	"stack_size": 1,
+	"color": [
+	  0.2,
+	  0.18,
+	  0.15
+	],
+	"icon": "res://assets/icons/buildings/oil_refinery.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Refines crude oil into petroleum gas, lubricant, and heavy oil.",
+	"placeable": true,
+	"grid_size": [
+	  5,
+	  4
+	],
+	"power_role": "CONSUMER",
+	"power_req": 420000,
+	"has_input": true,
+	"has_output": true,
+	"input_slots": 2,
+	"output_slots": 3,
+	"fluid_in": true,
+	"fluid_out": true,
+	"requires_research": "advanced_oil_processing",
+	"sprite": "res://assets/sprites/buildings/oil_refinery.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/oil_refinery_idle.tres",
+	  "working": "res://assets/animations/oil_refinery_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 30.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 15,
+		"iron_gear": 10,
+		"advanced_circuit": 10,
+		"pipe_section": 10
+	  },
+	  "outputs": {
+		"oil_refinery": 1
+	  }
+	},
+	"craft_tab": "Processing",
+	"row": 2,
+	"col": 2
+  },
+  "research_lab": {
+	"name": "Research Lab",
+	"category": "RESEARCH",
+	"stack_size": 3,
+	"color": [
+	  0.55,
+	  0.4,
+	  0.8
+	],
+	"icon": "res://assets/icons/buildings/research_lab.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Consumes research packs to generate research points.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 60000,
+	"has_input": true,
+	"has_output": false,
+	"input_slots": 3,
+	"research_speed": 1.0,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/research_lab.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/research_lab_idle.tres",
+	  "working": "res://assets/animations/research_lab_working.tres"
+	},
+	"hand_craftable": true,
+	"craft_time": 8.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 10,
+		"copper_wire": 10,
+		"glass": 4
+	  },
+	  "outputs": {
+		"research_lab": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 4,
+	"col": 2
+  },
+  "belt_basic": {
+	"name": "Belt",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.8,
+	  0.65,
+	  0.15
+	],
+	"icon": "res://assets/icons/buildings/belt_basic.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Transports items in one direction. Can be rotated.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 200,
+	"rotatable": true,
+	"has_input": true,
+	"has_output": true,
+	"belt_speed": 1.0,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/belt_basic.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/belt_idle.tres",
+	  "moving": "res://assets/animations/belt_basic_moving.tres"
+	},
+	"hand_craftable": true,
+	"craft_time": 0.5,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 1
+	  },
+	  "outputs": {
+		"belt_basic": 2
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 1,
+	"col": 1
+  },
+  "belt_fast": {
+	"name": "Fast Belt",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.2,
+	  0.65,
+	  0.95
+	],
+	"icon": "res://assets/icons/buildings/belt_fast.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Faster belt. Moves items at 2x speed.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 400,
+	"rotatable": true,
+	"has_input": true,
+	"has_output": true,
+	"belt_speed": 2.0,
+	"requires_research": "fast_logistics",
+	"sprite": "res://assets/sprites/buildings/belt_fast.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/belt_idle.tres",
+	  "moving": "res://assets/animations/belt_fast_moving.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 0.5,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 1,
+		"belt_basic": 1
+	  },
+	  "outputs": {
+		"belt_fast": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 1,
+	"col": 2
+  },
+  "belt_express": {
+	"name": "Express Belt",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.85,
+	  0.45,
+	  0.1
+	],
+	"icon": "res://assets/icons/buildings/belt_express.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Highest-tier belt. Moves items at 3x speed.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 800,
+	"rotatable": true,
+	"has_input": true,
+	"has_output": true,
+	"belt_speed": 3.0,
+	"requires_research": "express_logistics",
+	"sprite": "res://assets/sprites/buildings/belt_express.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/belt_idle.tres",
+	  "moving": "res://assets/animations/belt_express_moving.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 0.5,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 1,
+		"belt_fast": 1
+	  },
+	  "outputs": {
+		"belt_express": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 1,
+	"col": 3
+  },
+  "inserter_basic": {
+	"name": "Inserter",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.85,
+	  0.65,
+	  0.1
+	],
+	"icon": "res://assets/icons/buildings/inserter_basic.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Picks up items from behind and places them in front. Can load/unload buildings and belts.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 13000,
+	"rotatable": true,
+	"insert_speed": 0.83,
+	"reach": 1,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/inserter_basic.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/inserter_idle.tres",
+	  "working": "res://assets/animations/inserter_basic_working.tres"
+	},
+	"hand_craftable": true,
+	"craft_time": 1.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 1,
+		"iron_gear": 1,
+		"circuit_board": 1
+	  },
+	  "outputs": {
+		"inserter_basic": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 2,
+	"col": 1
+  },
+  "inserter_fast": {
+	"name": "Fast Inserter",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.2,
+	  0.65,
+	  0.2
+	],
+	"icon": "res://assets/icons/buildings/inserter_fast.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Faster inserter arm.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 46000,
+	"rotatable": true,
+	"insert_speed": 2.5,
+	"requires_research": "fast_inserters",
+	"sprite": "res://assets/sprites/buildings/inserter_fast.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/inserter_idle.tres",
+	  "working": "res://assets/animations/inserter_fast_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 1.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 2,
+		"circuit_board": 2
+	  },
+	  "outputs": {
+		"inserter_fast": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 2,
+	"col": 2
+  },
+  "inserter_filter": {
+	"name": "Filter Inserter",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.8,
+	  0.25,
+	  0.8
+	],
+	"icon": "res://assets/icons/buildings/inserter_filter.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Fast inserter that can filter specific item types.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 46000,
+	"rotatable": true,
+	"insert_speed": 2.5,
+	"has_filter": true,
+	"requires_research": "filter_inserters",
+	"sprite": "res://assets/sprites/buildings/inserter_filter.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/inserter_idle.tres",
+	  "working": "res://assets/animations/inserter_filter_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 1.5,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 2,
+		"circuit_board": 4
+	  },
+	  "outputs": {
+		"inserter_filter": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 2,
+	"col": 3
+  },
+  "inserter_long": {
+	"name": "Long-Reach Inserter",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.8,
+	  0.8,
+	  0.2
+	],
+	"icon": "res://assets/icons/buildings/inserter_long.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Reaches 2 tiles instead of 1.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 24000,
+	"rotatable": true,
+	"insert_speed": 1.2,
+	"reach": 2,
+	"requires_research": "long_inserters",
+	"sprite": "res://assets/sprites/buildings/inserter_long.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/inserter_idle.tres",
+	  "working": "res://assets/animations/inserter_long_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 1.5,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 3,
+		"iron_gear": 2,
+		"circuit_board": 1
+	  },
+	  "outputs": {
+		"inserter_long": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 2,
+	"col": 5
+  },
+  "splitter": {
+	"name": "Splitter",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.75,
+	  0.6,
+	  0.1
+	],
+	"icon": "res://assets/icons/buildings/splitter.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Splits one belt into two outputs, or merges two inputs into one.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  2
+	],
+	"power_role": "CONSUMER",
+	"power_req": 1000,
+	"rotatable": true,
+	"requires_research": "advanced_logistics",
+	"sprite": "res://assets/sprites/buildings/splitter.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/splitter_idle.tres",
+	  "working": "res://assets/animations/splitter_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 2.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 5,
+		"circuit_board": 5
+	  },
+	  "outputs": {
+		"splitter": 1
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 1,
+	"col": 5
+  },
+  "underground_belt": {
+	"name": "Underground Belt",
+	"category": "LOGISTICS",
+	"stack_size": 50,
+	"color": [
+	  0.6,
+	  0.5,
+	  0.1
+	],
+	"icon": "res://assets/icons/buildings/underground_belt.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Routes items underground. Max gap: 4 tiles. Place two facing each other.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 0,
+	"rotatable": true,
+	"underground_distance": 4,
+	"requires_research": "underground_belts",
+	"sprite": "res://assets/sprites/buildings/underground_belt.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 1.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 10,
+		"iron_gear": 5
+	  },
+	  "outputs": {
+		"underground_belt": 2
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 1,
+	"col": 4
+  },
+  "pipe": {
+	"name": "Pipe",
+	"category": "LOGISTICS",
+	"stack_size": 100,
+	"color": [
+	  0.6,
+	  0.62,
+	  0.65
+	],
+	"icon": "res://assets/icons/buildings/pipe.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Connects fluid-handling buildings.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 0,
+	"fluid_in": true,
+	"fluid_out": true,
+	"requires_research": "fluid_handling",
+	"sprite": "res://assets/sprites/buildings/pipe.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 0.5,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 1
+	  },
+	  "outputs": {
+		"pipe": 2
+	  }
+	},
+	"craft_tab": "Logistics",
+	"row": 3,
+	"col": 1
+  },
+  "chest_wood": {
+	"name": "Wooden Chest",
+	"category": "STORAGE",
+	"stack_size": 10,
+	"color": [
+	  0.55,
+	  0.38,
+	  0.22
+	],
+	"icon": "res://assets/icons/buildings/chest_wood.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Simple wooden storage chest. Holds 16 item slots.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 0,
+	"storage_slots": 16,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/chest_wood.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": true,
+	"craft_time": 2.0,
+	"recipe": {
+	  "inputs": {
+		"wood_plank": 4
+	  },
+	  "outputs": {
+		"chest_wood": 1
+	  }
+	},
+	"craft_tab": "Storage",
+	"row": 1,
+	"col": 1
+  },
+  "chest_iron": {
+	"name": "Iron Chest",
+	"category": "STORAGE",
+	"stack_size": 10,
+	"color": [
+	  0.65,
+	  0.65,
+	  0.68
+	],
+	"icon": "res://assets/icons/buildings/chest_iron.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Iron storage chest. Holds 32 item slots.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 0,
+	"storage_slots": 32,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/chest_iron.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": true,
+	"craft_time": 3.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 8
+	  },
+	  "outputs": {
+		"chest_iron": 1
+	  }
+	},
+	"craft_tab": "Storage",
+	"row": 1,
+	"col": 2
+  },
+  "chest_steel": {
+	"name": "Steel Chest",
+	"category": "STORAGE",
+	"stack_size": 10,
+	"color": [
+	  0.5,
+	  0.55,
+	  0.6
+	],
+	"icon": "res://assets/icons/buildings/chest_steel.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Large steel storage chest. Holds 48 item slots.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  2
+	],
+	"power_role": "CONSUMER",
+	"power_req": 0,
+	"storage_slots": 48,
+	"requires_research": "steel_processing",
+	"sprite": "res://assets/sprites/buildings/chest_steel.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 8
+	  },
+	  "outputs": {
+		"chest_steel": 1
+	  }
+	},
+	"craft_tab": "Storage",
+	"row": 1,
+	"col": 3
+  },
+  "power_pole_small": {
+	"name": "Power Pole (Small)",
+	"category": "POWER",
+	"stack_size": 50,
+	"color": [
+	  0.6,
+	  0.48,
+	  0.3
+	],
+	"icon": "res://assets/icons/buildings/power_pole_small.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Wooden power pole. Supplies a 7×7 tile area. Connects up to 9 tiles away.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "POLE",
+	"power_req": 0,
+	"pole_range": 7,
+	"pole_connect": 9,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/power_pole_small.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": true,
+	"craft_time": 1.0,
+	"recipe": {
+	  "inputs": {
+		"wood_plank": 1,
+		"copper_wire": 2
+	  },
+	  "outputs": {
+		"power_pole_small": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 1,
+	"col": 1
+  },
+  "power_pole_medium": {
+	"name": "Power Pole (Medium)",
+	"category": "POWER",
+	"stack_size": 50,
+	"color": [
+	  0.5,
+	  0.55,
+	  0.6
+	],
+	"icon": "res://assets/icons/buildings/power_pole_medium.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Steel power pole with longer reach. Supplies 9 tiles, connects up to 15 away.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "POLE",
+	"power_req": 0,
+	"pole_range": 9,
+	"pole_connect": 15,
+	"requires_research": "advanced_power",
+	"sprite": "res://assets/sprites/buildings/power_pole_medium.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 2.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 2,
+		"copper_wire": 2,
+		"iron_rod": 2
+	  },
+	  "outputs": {
+		"power_pole_medium": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 1,
+	"col": 2
+  },
+  "power_substation": {
+	"name": "Power Substation",
+	"category": "POWER",
+	"stack_size": 10,
+	"color": [
+	  0.48,
+	  0.52,
+	  0.58
+	],
+	"icon": "res://assets/icons/buildings/power_substation.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "High-capacity power distributor. Supplies 18×18 tiles, connects up to 32 away.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  2
+	],
+	"power_role": "POLE",
+	"power_req": 0,
+	"pole_range": 18,
+	"pole_connect": 32,
+	"requires_research": "advanced_power",
+	"sprite": "res://assets/sprites/buildings/power_substation.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 8.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 10,
+		"advanced_circuit": 5,
+		"copper_wire": 10
+	  },
+	  "outputs": {
+		"power_substation": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 1,
+	"col": 3
+  },
+  "steam_engine": {
+	"name": "Steam Engine",
+	"category": "POWER",
+	"stack_size": 3,
+	"color": [
+	  0.5,
+	  0.42,
+	  0.38
+	],
+	"icon": "res://assets/icons/buildings/steam_engine.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Burns fuel (coal, wood) to produce electricity. Requires water input. 900 kW output.",
+	"placeable": true,
+	"grid_size": [
+	  5,
+	  3
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"power_output": 900000,
+	"fluid_in": true,
+	"uses_fuel": true,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/steam_engine.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/steam_engine_idle.tres",
+	  "working": "res://assets/animations/steam_engine_working.tres"
+	},
+	"hand_craftable": true,
+	"craft_time": 10.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 10,
+		"iron_gear": 8,
+		"iron_rod": 5,
+		"pipe_section": 5
+	  },
+	  "outputs": {
+		"steam_engine": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 2,
+	"col": 1
+  },
+  "solar_panel": {
+	"name": "Solar Panel",
+	"category": "POWER",
+	"stack_size": 5,
+	"color": [
+	  0.15,
+	  0.25,
+	  0.7
+	],
+	"icon": "res://assets/icons/buildings/solar_panel.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Generates electricity from sunlight. 60 kW at peak. No fuel required.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"power_output": 60000,
+	"requires_research": "solar_energy",
+	"sprite": "res://assets/sprites/buildings/solar_panel.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 10.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 5,
+		"solar_cell": 15,
+		"copper_wire": 5
+	  },
+	  "outputs": {
+		"solar_panel": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 2,
+	"col": 2
+  },
+  "accumulator": {
+	"name": "Accumulator",
+	"category": "POWER",
+	"stack_size": 5,
+	"color": [
+	  0.2,
+	  0.75,
+	  0.45
+	],
+	"icon": "res://assets/icons/buildings/accumulator.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Stores 5 MJ of electricity during surplus and releases it during deficit.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  2
+	],
+	"power_role": "STORAGE",
+	"power_req": 0,
+	"energy_capacity": 5000000,
+	"charge_rate": 300000,
+	"discharge_rate": 300000,
+	"requires_research": "battery_tech",
+	"sprite": "res://assets/sprites/buildings/accumulator.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 8.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 2,
+		"battery_cell": 5
+	  },
+	  "outputs": {
+		"accumulator": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 2,
+	"col": 3
+  },
+  "nuclear_reactor": {
+	"name": "Nuclear Reactor",
+	"category": "POWER",
+	"stack_size": 1,
+	"color": [
+	  0.35,
+	  0.75,
+	  0.45
+	],
+	"icon": "res://assets/icons/buildings/nuclear_reactor.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Generates 40 MW from nuclear fuel cells. Enormous power output.",
+	"placeable": true,
+	"grid_size": [
+	  4,
+	  4
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"power_output": 40000000,
+	"uses_fuel": true,
+	"requires_research": "nuclear_power",
+	"sprite": "res://assets/sprites/buildings/nuclear_reactor.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": true,
+	"animations": {
+	  "idle": "res://assets/animations/nuclear_reactor_idle.tres",
+	  "working": "res://assets/animations/nuclear_reactor_working.tres"
+	},
+	"hand_craftable": false,
+	"craft_time": 60.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 500,
+		"advanced_circuit": 500,
+		"copper_wire": 500
+	  },
+	  "outputs": {
+		"nuclear_reactor": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 4,
+	"col": 1
+  },
+  "_comment_chargers": "Cell charger buildings: accept empty power cells as input, output charged cells.",
+  "wind_generator": {
+	"name": "Wind Generator",
+	"category": "POWER",
+	"stack_size": 5,
+	"color": [
+	  0.55,
+	  0.72,
+	  0.88
+	],
+	"icon": "res://assets/icons/buildings/wind_generator.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Harnesses wind energy to charge Mini Power Cells. Insert empty cells, collect charged ones. Stores up to 2 cells at a time.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  3
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"rotatable": true,
+	"has_input": true,
+	"input_slots": 2,
+	"has_output": true,
+	"output_slots": 2,
+	"is_charger": true,
+	"charge_rate": 1000,
+	"max_cells": 2,
+	"drone_count": 1,
+	"drone_speed": 3.0,
+	"drone_range": 30,
+	"drone_battery": 10000,
+	"requires_research": "",
+	"sprite": "res://assets/sprites/buildings/wind_generator.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": true,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 8,
+		"iron_gear": 4,
+		"stone_brick": 4
+	  },
+	  "outputs": {
+		"wind_generator": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 2,
+	"col": 4
+  },
+  "solar_charger": {
+	"name": "Solar Charger",
+	"category": "POWER",
+	"stack_size": 5,
+	"color": [
+	  0.2,
+	  0.35,
+	  0.75
+	],
+	"icon": "res://assets/icons/buildings/solar_charger.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "[PLACEHOLDER] Uses sunlight to charge power cells. More efficient than wind during daytime.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"rotatable": true,
+	"has_input": true,
+	"input_slots": 2,
+	"has_output": true,
+	"output_slots": 2,
+	"is_charger": true,
+	"charge_rate": 800,
+	"max_cells": 2,
+	"requires_research": "solar_power",
+	"sprite": "res://assets/sprites/buildings/solar_charger.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 10.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 5,
+		"solar_cell": 10,
+		"copper_wire": 5
+	  },
+	  "outputs": {
+		"solar_charger": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 2,
+	"col": 5
+  },
+  "tidal_generator": {
+	"name": "Tidal Generator",
+	"category": "POWER",
+	"stack_size": 3,
+	"color": [
+	  0.2,
+	  0.55,
+	  0.8
+	],
+	"icon": "res://assets/icons/buildings/tidal_generator.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "[PLACEHOLDER] Harnesses tidal forces for consistent high-output charging. Place near water.",
+	"placeable": true,
+	"grid_size": [
+	  4,
+	  4
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"rotatable": true,
+	"has_input": true,
+	"input_slots": 4,
+	"has_output": true,
+	"output_slots": 4,
+	"is_charger": true,
+	"charge_rate": 5000,
+	"max_cells": 4,
+	"requires_research": "tidal_power",
+	"sprite": "res://assets/sprites/buildings/tidal_generator.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 20.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 20,
+		"iron_gear": 10,
+		"copper_wire": 15
+	  },
+	  "outputs": {
+		"tidal_generator": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 3,
+	"col": 1
+  },
+  "coal_steam_engine": {
+	"name": "Coal Steam Engine",
+	"category": "POWER",
+	"stack_size": 3,
+	"color": [
+	  0.28,
+	  0.25,
+	  0.22
+	],
+	"icon": "res://assets/icons/buildings/coal_steam_engine.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "[PLACEHOLDER] Burns coal to generate steam and charge power cells at high speed.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  4
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"rotatable": true,
+	"has_input": true,
+	"input_slots": 4,
+	"has_output": true,
+	"output_slots": 4,
+	"is_charger": true,
+	"charge_rate": 10000,
+	"max_cells": 4,
+	"requires_research": "steam_power",
+	"sprite": "res://assets/sprites/buildings/coal_steam_engine.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 25.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 15,
+		"iron_gear": 8,
+		"iron_rod": 5,
+		"pipe_section": 5
+	  },
+	  "outputs": {
+		"coal_steam_engine": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 3,
+	"col": 2
+  },
+  "gas_steam_engine": {
+	"name": "Gas Steam Engine",
+	"category": "POWER",
+	"stack_size": 2,
+	"color": [
+	  0.38,
+	  0.42,
+	  0.3
+	],
+	"icon": "res://assets/icons/buildings/gas_steam_engine.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "[PLACEHOLDER] Burns petroleum gas for cleaner, more efficient power cell charging.",
+	"placeable": true,
+	"grid_size": [
+	  4,
+	  4
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"rotatable": true,
+	"has_input": true,
+	"input_slots": 6,
+	"has_output": true,
+	"output_slots": 6,
+	"is_charger": true,
+	"charge_rate": 25000,
+	"max_cells": 6,
+	"requires_research": "gas_power",
+	"sprite": "res://assets/sprites/buildings/gas_steam_engine.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 40.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 25,
+		"advanced_circuit": 5,
+		"pipe_section": 10
+	  },
+	  "outputs": {
+		"gas_steam_engine": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 3,
+	"col": 3
+  },
+  "nuclear_steam": {
+	"name": "Nuclear Steam Plant",
+	"category": "POWER",
+	"stack_size": 1,
+	"color": [
+	  0.3,
+	  0.75,
+	  0.42
+	],
+	"icon": "res://assets/icons/buildings/nuclear_steam.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "[PLACEHOLDER] Uses nuclear fuel rods to generate enormous charging capacity.",
+	"placeable": true,
+	"grid_size": [
+	  5,
+	  5
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"rotatable": false,
+	"has_input": true,
+	"input_slots": 8,
+	"has_output": true,
+	"output_slots": 8,
+	"is_charger": true,
+	"charge_rate": 200000,
+	"max_cells": 8,
+	"requires_research": "nuclear_power",
+	"sprite": "res://assets/sprites/buildings/nuclear_steam.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 120.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 200,
+		"advanced_circuit": 100,
+		"copper_wire": 150
+	  },
+	  "outputs": {
+		"nuclear_steam": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 3,
+	"col": 4
+  },
+  "fusion_reactor": {
+	"name": "Fusion Reactor",
+	"category": "POWER",
+	"stack_size": 1,
+	"color": [
+	  0.9,
+	  0.55,
+	  0.1
+	],
+	"icon": "res://assets/icons/buildings/fusion_reactor.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "[PLACEHOLDER] The pinnacle of energy technology. Charges any cell type almost instantly.",
+	"placeable": true,
+	"grid_size": [
+	  7,
+	  7
+	],
+	"power_role": "PRODUCER",
+	"power_req": 0,
+	"rotatable": false,
+	"has_input": true,
+	"input_slots": 12,
+	"has_output": true,
+	"output_slots": 12,
+	"is_charger": true,
+	"charge_rate": 5000000,
+	"max_cells": 12,
+	"requires_research": "fusion_power",
+	"sprite": "res://assets/sprites/buildings/fusion_reactor.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"hand_craftable": false,
+	"craft_time": 300.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 1000,
+		"advanced_circuit": 500,
+		"copper_wire": 1000
+	  },
+	  "outputs": {
+		"fusion_reactor": 1
+	  }
+	},
+	"craft_tab": "Power",
+	"row": 4,
+	"col": 2
+  },
+  "observation_camera": {
+	"name": "Observation Camera",
+	"category": "DEFENSE",
+	"stack_size": 10,
+	"color": [
+	  0.2,
+	  0.2,
+	  0.25
+	],
+	"icon": "res://assets/icons/buildings/observation_camera.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Rotating camera on a pole. Clears fog of war in a 150° cone. 2 RPM, 15-tile range. Upgradeable via research.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  1
+	],
+	"power_role": "CONSUMER",
+	"power_req": 10,
+	"cell_powered": true,
+	"input_slots": 1,
+	"has_input": true,
+	"has_output": false,
+	"output_slots": 0,
+	"is_radar": true,
+	"radar_type": "cone",
+	"radar_fov": 150,
+	"radar_rpm": 2,
+	"radar_range": 15,
+	"rotatable": true,
+	"sprite": "res://assets/sprites/buildings/observation_camera.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"requires_research": "",
+	"hand_craftable": true,
+	"craft_time": 5.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 4,
+		"copper_wire": 8,
+		"circuit_board": 2
+	  },
+	  "outputs": {
+		"observation_camera": 1
+	  }
+	},
+	"craft_tab": "Defense",
+	"row": 1,
+	"col": 1
+  },
+  "small_radar": {
+	"name": "Small Radar",
+	"category": "DEFENSE",
+	"stack_size": 5,
+	"color": [
+	  0.15,
+	  0.3,
+	  0.2
+	],
+	"icon": "res://assets/icons/buildings/small_radar.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Rotating radar dish. 45° cone, 4 RPM, 30-tile range. Upgradeable via research.",
+	"placeable": true,
+	"grid_size": [
+	  1,
+	  2
+	],
+	"power_role": "CONSUMER",
+	"power_req": 60,
+	"cell_powered": true,
+	"input_slots": 1,
+	"has_input": true,
+	"has_output": false,
+	"output_slots": 0,
+	"is_radar": true,
+	"radar_type": "cone",
+	"radar_fov": 45,
+	"radar_rpm": 4,
+	"radar_range": 30,
+	"rotatable": true,
+	"sprite": "res://assets/sprites/buildings/small_radar.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"requires_research": "basic_automation",
+	"hand_craftable": true,
+	"craft_time": 10.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 8,
+		"copper_wire": 16,
+		"circuit_board": 4,
+		"iron_gear": 4
+	  },
+	  "outputs": {
+		"small_radar": 1
+	  }
+	},
+	"craft_tab": "Defense",
+	"row": 1,
+	"col": 2
+  },
+  "standard_radar": {
+	"name": "Standard Radar",
+	"category": "DEFENSE",
+	"stack_size": 3,
+	"color": [
+	  0.1,
+	  0.35,
+	  0.15
+	],
+	"icon": "res://assets/icons/buildings/standard_radar.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Omnidirectional radar. 45-tile range, 200W. Requires 2 power cells.",
+	"placeable": true,
+	"grid_size": [
+	  2,
+	  2
+	],
+	"power_role": "CONSUMER",
+	"power_req": 200,
+	"cell_powered": true,
+	"input_slots": 2,
+	"has_input": true,
+	"has_output": false,
+	"output_slots": 0,
+	"is_radar": true,
+	"radar_type": "omni",
+	"radar_fov": 360,
+	"radar_rpm": 0,
+	"radar_range": 45,
+	"sprite": "res://assets/sprites/buildings/standard_radar.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"requires_research": "advanced_mining",
+	"hand_craftable": true,
+	"craft_time": 20.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 6,
+		"circuit_board": 8,
+		"copper_wire": 24,
+		"iron_gear": 6
+	  },
+	  "outputs": {
+		"standard_radar": 1
+	  }
+	},
+	"craft_tab": "Defense",
+	"row": 1,
+	"col": 3
+  },
+  "large_radar": {
+	"name": "Large Radar",
+	"category": "DEFENSE",
+	"stack_size": 1,
+	"color": [
+	  0.05,
+	  0.45,
+	  0.1
+	],
+	"icon": "res://assets/icons/buildings/large_radar.png",
+	"icon_fallback": "res://assets/icons/generic_building.png",
+	"description": "Heavy omnidirectional radar. 120-tile range, 1000W. Requires 4 power cells. Upgradeable via research.",
+	"placeable": true,
+	"grid_size": [
+	  3,
+	  3
+	],
+	"power_role": "CONSUMER",
+	"power_req": 1000,
+	"cell_powered": true,
+	"input_slots": 4,
+	"has_input": true,
+	"has_output": false,
+	"output_slots": 0,
+	"is_radar": true,
+	"radar_type": "omni",
+	"radar_fov": 360,
+	"radar_rpm": 0,
+	"radar_range": 120,
+	"sprite": "res://assets/sprites/buildings/large_radar.png",
+	"sprite_fallback": "res://assets/sprites/generic_building.png",
+	"animated": false,
+	"animations": {},
+	"requires_research": "steel_processing",
+	"hand_craftable": false,
+	"craft_time": 60.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 20,
+		"advanced_circuit": 12,
+		"copper_wire": 40,
+		"iron_gear": 10
+	  },
+	  "outputs": {
+		"large_radar": 1
+	  }
+	},
+	"craft_tab": "Defense",
+	"row": 1,
+	"col": 4
+  }
+}

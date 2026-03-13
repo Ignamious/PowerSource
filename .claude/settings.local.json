@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find \"C:/Users/Jeremy/OneDrive/Documents/PowerSource\" -type f -name \"*.gd\" -exec grep -n \":=\" {} +)",
+      "Bash(dir \"C:\\\\Users\\\\Jeremy\\\\OneDrive\\\\Documents\\\\PowerSource\\\\.godot\" /b)",
+      "Bash(node -e \":*)",
+      "Bash(cmd /c \"node -e \"\"const fs=require\\(''fs''\\);const lines=fs.readFileSync\\(''C:/Users/Jeremy/.claude/projects/C--Users-Jeremy-OneDrive-Documents-PowerSource/f2ab2639-5ac4-43ac-972f-9209a6925af7.jsonl'',''utf8''\\).split\\(''\\\\n''\\).filter\\(l=>l.trim\\(\\)\\);const last=lines.slice\\(-60\\);for\\(const line of last\\){try{const d=JSON.parse\\(line\\);const role=d.role||'''';const content=d.content||'''';if\\(Array.isArray\\(content\\)\\){for\\(const item of content\\){if\\(item&&item.type===''text''&&item.text&&item.text.trim\\(\\)\\){console.log\\(''[''+role+'']: ''+item.text.substring\\(0,400\\)\\);console.log\\(''---''\\);}}}else if\\(typeof content===''string''&&content.trim\\(\\)\\){console.log\\(''[''+role+'']: ''+content.substring\\(0,400\\)\\);console.log\\(''---''\\);}}catch\\(e\\){}}\"\"\")",
+      "Bash(xargs grep -l \"FastNoiseLite\\\\|WorldGenerator\")"
+    ]
+  }
+}

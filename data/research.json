@@ -1,0 +1,445 @@
+{
+  "_comment": "Research tree nodes. 'unlocks' lists building/item IDs that become available. 'position' is a [x,y] hint for the research tree UI layout.",
+
+  "basic_automation": {
+	"name": "Basic Automation",
+	"description": "Unlocks the Assembler Mk1 and belt transport system.",
+	"icon": "res://assets/icons/research/basic_automation.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 10 },
+	"time": 30.0,
+	"prerequisites": [],
+	"unlocks": ["assembler_mk1", "inserter_basic", "belt_basic"],
+	"position": [0, 0]
+  },
+
+  "fast_logistics": {
+	"name": "Fast Logistics",
+	"description": "Unlocks fast belts for higher throughput.",
+	"icon": "res://assets/icons/research/fast_logistics.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 30 },
+	"time": 60.0,
+	"prerequisites": ["basic_automation"],
+	"unlocks": ["belt_fast"],
+	"position": [1, 0]
+  },
+
+  "express_logistics": {
+	"name": "Express Logistics",
+	"description": "Unlocks express belts for maximum item throughput.",
+	"icon": "res://assets/icons/research/express_logistics.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 50, "research_pack_2": 30 },
+	"time": 120.0,
+	"prerequisites": ["fast_logistics"],
+	"unlocks": ["belt_express"],
+	"position": [2, 0]
+  },
+
+  "advanced_logistics": {
+	"name": "Advanced Logistics",
+	"description": "Unlocks splitters for belt balancing.",
+	"icon": "res://assets/icons/research/advanced_logistics.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 40, "research_pack_2": 20 },
+	"time": 90.0,
+	"prerequisites": ["fast_logistics"],
+	"unlocks": ["splitter"],
+	"position": [2, 1]
+  },
+
+  "underground_belts": {
+	"name": "Underground Belts",
+	"description": "Unlocks underground belts to route items under obstacles.",
+	"icon": "res://assets/icons/research/underground_belts.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 40, "research_pack_2": 20 },
+	"time": 90.0,
+	"prerequisites": ["fast_logistics"],
+	"unlocks": ["underground_belt"],
+	"position": [2, 2]
+  },
+
+  "fast_inserters": {
+	"name": "Fast Inserters",
+	"description": "Unlocks fast inserters with 3x throughput.",
+	"icon": "res://assets/icons/research/fast_inserters.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 30 },
+	"time": 60.0,
+	"prerequisites": ["basic_automation"],
+	"unlocks": ["inserter_fast"],
+	"position": [1, 1]
+  },
+
+  "filter_inserters": {
+	"name": "Filter Inserters",
+	"description": "Unlocks filter inserters that only handle specific items.",
+	"icon": "res://assets/icons/research/filter_inserters.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 40, "research_pack_2": 20 },
+	"time": 90.0,
+	"prerequisites": ["fast_inserters"],
+	"unlocks": ["inserter_filter"],
+	"position": [2, 3]
+  },
+
+  "long_inserters": {
+	"name": "Long-Reach Inserters",
+	"description": "Unlocks inserters that can reach 2 tiles.",
+	"icon": "res://assets/icons/research/long_inserters.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 30 },
+	"time": 60.0,
+	"prerequisites": ["basic_automation"],
+	"unlocks": ["inserter_long"],
+	"position": [1, 2]
+  },
+
+  "advanced_automation": {
+	"name": "Advanced Automation",
+	"description": "Unlocks the Assembler Mk2 with more slots and higher speed.",
+	"icon": "res://assets/icons/research/advanced_automation.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 50, "research_pack_2": 50 },
+	"time": 150.0,
+	"prerequisites": ["basic_automation"],
+	"unlocks": ["assembler_mk2"],
+	"position": [1, 3]
+  },
+
+  "mk3_automation": {
+	"name": "Mk3 Automation",
+	"description": "Unlocks the Assembler Mk3, the pinnacle of assembly technology.",
+	"icon": "res://assets/icons/research/mk3_automation.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 100, "research_pack_2": 100, "research_pack_3": 50 },
+	"time": 300.0,
+	"prerequisites": ["advanced_automation"],
+	"unlocks": ["assembler_mk3"],
+	"position": [2, 4]
+  },
+
+  "electric_smelting": {
+	"name": "Electric Smelting",
+	"description": "Unlocks the Electric Smelter for faster, cleaner ore processing.",
+	"icon": "res://assets/icons/research/electric_smelting.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 40 },
+	"time": 90.0,
+	"prerequisites": [],
+	"unlocks": ["electric_smelter"],
+	"position": [0, 4]
+  },
+
+  "steel_processing": {
+	"name": "Steel Processing",
+	"description": "Enables steel plate production and unlocks steel storage.",
+	"icon": "res://assets/icons/research/steel_processing.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 30 },
+	"time": 60.0,
+	"prerequisites": ["electric_smelting"],
+	"unlocks": ["chest_steel"],
+	"position": [1, 4]
+  },
+
+  "fluid_handling": {
+	"name": "Fluid Handling",
+	"description": "Unlocks pipes, water pumps for transporting and using fluids.",
+	"icon": "res://assets/icons/research/fluid_handling.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 50 },
+	"time": 90.0,
+	"prerequisites": ["electric_smelting"],
+	"unlocks": ["pipe", "water_pump"],
+	"position": [1, 5]
+  },
+
+  "oil_processing": {
+	"name": "Oil Processing",
+	"description": "Unlocks the Oil Driller to extract crude oil deposits.",
+	"icon": "res://assets/icons/research/oil_processing.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 70, "research_pack_2": 30 },
+	"time": 120.0,
+	"prerequisites": ["fluid_handling"],
+	"unlocks": ["oil_driller"],
+	"position": [2, 5]
+  },
+
+  "advanced_oil_processing": {
+	"name": "Advanced Oil Processing",
+	"description": "Unlocks the Oil Refinery for separating crude oil into useful products.",
+	"icon": "res://assets/icons/research/advanced_oil_processing.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 100, "research_pack_2": 50, "research_pack_3": 25 },
+	"time": 180.0,
+	"prerequisites": ["oil_processing"],
+	"unlocks": ["oil_refinery"],
+	"position": [3, 5]
+  },
+
+  "chemical_engineering": {
+	"name": "Chemical Engineering",
+	"description": "Unlocks the Chemical Plant for advanced fluid and solid processing.",
+	"icon": "res://assets/icons/research/chemical_engineering.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 100, "research_pack_2": 70, "research_pack_3": 30 },
+	"time": 200.0,
+	"prerequisites": ["advanced_oil_processing"],
+	"unlocks": ["chemical_plant"],
+	"position": [4, 5]
+  },
+
+  "advanced_power": {
+	"name": "Advanced Power",
+	"description": "Unlocks medium power poles and substations for larger power grids.",
+	"icon": "res://assets/icons/research/advanced_power.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 40 },
+	"time": 90.0,
+	"prerequisites": [],
+	"unlocks": ["power_pole_medium", "power_substation"],
+	"position": [0, 6]
+  },
+
+  "solar_energy": {
+	"name": "Solar Energy",
+	"description": "Unlocks Solar Panels for clean, renewable power generation.",
+	"icon": "res://assets/icons/research/solar_energy.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 50, "research_pack_2": 30 },
+	"time": 120.0,
+	"prerequisites": ["advanced_power"],
+	"unlocks": ["solar_panel"],
+	"position": [1, 6]
+  },
+
+  "battery_tech": {
+	"name": "Battery Technology",
+	"description": "Unlocks Accumulators to store surplus electricity for night use.",
+	"icon": "res://assets/icons/research/battery_tech.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 60, "research_pack_2": 40 },
+	"time": 150.0,
+	"prerequisites": ["solar_energy"],
+	"unlocks": ["accumulator"],
+	"position": [2, 6]
+  },
+
+  "nuclear_power": {
+	"name": "Nuclear Power",
+	"description": "Unlocks the Nuclear Reactor for enormous power generation.",
+	"icon": "res://assets/icons/research/nuclear_power.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 500, "research_pack_2": 500, "research_pack_3": 500 },
+	"time": 600.0,
+	"prerequisites": ["battery_tech", "chemical_engineering"],
+	"unlocks": ["nuclear_reactor"],
+	"position": [3, 6]
+  },
+
+  "advanced_mining": {
+	"name": "Advanced Mining",
+	"description": "Unlocks the Silver Miner for rare ore extraction.",
+	"icon": "res://assets/icons/research/advanced_mining.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 80, "research_pack_2": 40 },
+	"time": 150.0,
+	"prerequisites": ["electric_smelting"],
+	"unlocks": ["silver_miner"],
+	"position": [2, 7]
+  },
+
+  "rare_metal_extraction": {
+	"name": "Rare Metal Extraction",
+	"description": "Unlocks the Gold Miner for the rarest ore deposits.",
+	"icon": "res://assets/icons/research/rare_metal_extraction.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 150, "research_pack_2": 100, "research_pack_3": 50 },
+	"time": 300.0,
+	"prerequisites": ["advanced_mining"],
+	"unlocks": ["gold_miner"],
+	"position": [3, 7]
+  },
+
+  "forestry": {
+	"name": "Forestry",
+	"description": "Unlocks the Forester for automated sustainable wood production.",
+	"icon": "res://assets/icons/research/forestry.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 60 },
+	"time": 120.0,
+	"prerequisites": ["basic_automation"],
+	"unlocks": ["forester"],
+	"position": [1, 7]
+  },
+
+  "obs_cam_rpm_1": {
+	"name": "Camera Speed I",
+	"description": "Increases Observation Camera rotation speed by +1 RPM (to 3 RPM).",
+	"icon": "res://assets/icons/research/obs_cam_rpm_1.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 15 },
+	"time": 30.0,
+	"prerequisites": ["basic_automation"],
+	"unlocks": [],
+	"position": [4, 0]
+  },
+  "obs_cam_rpm_2": {
+	"name": "Camera Speed II",
+	"description": "Increases Observation Camera rotation speed by +1 RPM (to 4 RPM).",
+	"icon": "res://assets/icons/research/obs_cam_rpm_2.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 30 },
+	"time": 45.0,
+	"prerequisites": ["obs_cam_rpm_1"],
+	"unlocks": [],
+	"position": [4, 1]
+  },
+  "obs_cam_rpm_3": {
+	"name": "Camera Speed III",
+	"description": "Increases Observation Camera rotation speed by +1 RPM (to 5 RPM).",
+	"icon": "res://assets/icons/research/obs_cam_rpm_3.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_2": 20 },
+	"time": 60.0,
+	"prerequisites": ["obs_cam_rpm_2"],
+	"unlocks": [],
+	"position": [4, 2]
+  },
+  "obs_cam_dual": {
+	"name": "Dual Camera",
+	"description": "Adds a second camera head 180° opposite the first on the Observation Camera.",
+	"icon": "res://assets/icons/research/obs_cam_dual.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_2": 40 },
+	"time": 90.0,
+	"prerequisites": ["obs_cam_rpm_1"],
+	"unlocks": [],
+	"position": [5, 0]
+  },
+  "small_radar_rpm_1": {
+	"name": "Radar Speed I",
+	"description": "Increases Small Radar rotation speed by +2 RPM (to 6 RPM).",
+	"icon": "res://assets/icons/research/small_radar_rpm_1.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 25 },
+	"time": 45.0,
+	"prerequisites": ["basic_automation"],
+	"unlocks": [],
+	"position": [4, 3]
+  },
+  "small_radar_rpm_2": {
+	"name": "Radar Speed II",
+	"description": "Increases Small Radar rotation speed by +2 RPM (to 8 RPM).",
+	"icon": "res://assets/icons/research/small_radar_rpm_2.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_1": 50 },
+	"time": 60.0,
+	"prerequisites": ["small_radar_rpm_1"],
+	"unlocks": [],
+	"position": [4, 4]
+  },
+  "small_radar_rpm_3": {
+	"name": "Radar Speed III",
+	"description": "Increases Small Radar rotation speed by +2 RPM (to 10 RPM).",
+	"icon": "res://assets/icons/research/small_radar_rpm_3.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_2": 30 },
+	"time": 90.0,
+	"prerequisites": ["small_radar_rpm_2"],
+	"unlocks": [],
+	"position": [4, 5]
+  },
+  "small_radar_rpm_4": {
+	"name": "Radar Speed IV",
+	"description": "Increases Small Radar rotation speed by +2 RPM (to 12 RPM).",
+	"icon": "res://assets/icons/research/small_radar_rpm_4.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_2": 60 },
+	"time": 120.0,
+	"prerequisites": ["small_radar_rpm_3"],
+	"unlocks": [],
+	"position": [4, 6]
+  },
+  "standard_radar_cell": {
+	"name": "Extended Radar Cell",
+	"description": "Adds one additional power cell slot to the Standard Radar.",
+	"icon": "res://assets/icons/research/standard_radar_cell.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_2": 50 },
+	"time": 90.0,
+	"prerequisites": ["advanced_mining"],
+	"unlocks": [],
+	"position": [6, 0]
+  },
+  "large_radar_efficiency_1": {
+	"name": "Radar Efficiency I",
+	"description": "Reduces Large Radar power consumption by 50W.",
+	"icon": "res://assets/icons/research/large_radar_efficiency_1.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_2": 40 },
+	"time": 90.0,
+	"prerequisites": ["steel_processing"],
+	"unlocks": [],
+	"position": [7, 0]
+  },
+  "large_radar_efficiency_2": {
+	"name": "Radar Efficiency II",
+	"description": "Reduces Large Radar power consumption by an additional 50W.",
+	"icon": "res://assets/icons/research/large_radar_efficiency_2.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_2": 80 },
+	"time": 120.0,
+	"prerequisites": ["large_radar_efficiency_1"],
+	"unlocks": [],
+	"position": [7, 1]
+  },
+  "large_radar_efficiency_3": {
+	"name": "Radar Efficiency III",
+	"description": "Reduces Large Radar power consumption by an additional 50W.",
+	"icon": "res://assets/icons/research/large_radar_efficiency_3.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_3": 30 },
+	"time": 150.0,
+	"prerequisites": ["large_radar_efficiency_2"],
+	"unlocks": [],
+	"position": [7, 2]
+  },
+  "large_radar_efficiency_4": {
+	"name": "Radar Efficiency IV",
+	"description": "Reduces Large Radar power consumption by an additional 50W (total -200W).",
+	"icon": "res://assets/icons/research/large_radar_efficiency_4.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_3": 60 },
+	"time": 180.0,
+	"prerequisites": ["large_radar_efficiency_3"],
+	"unlocks": [],
+	"position": [7, 3]
+  },
+  "large_radar_cell_1": {
+	"name": "Large Radar Cell I",
+	"description": "Adds one additional power cell slot to the Large Radar.",
+	"icon": "res://assets/icons/research/large_radar_cell_1.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_2": 60 },
+	"time": 120.0,
+	"prerequisites": ["steel_processing"],
+	"unlocks": [],
+	"position": [8, 0]
+  },
+  "large_radar_cell_2": {
+	"name": "Large Radar Cell II",
+	"description": "Adds a second additional power cell slot to the Large Radar.",
+	"icon": "res://assets/icons/research/large_radar_cell_2.png",
+	"icon_fallback": "res://assets/icons/generic_research.png",
+	"cost": { "research_pack_3": 40 },
+	"time": 150.0,
+	"prerequisites": ["large_radar_cell_1"],
+	"unlocks": [],
+	"position": [8, 1]
+  }
+}

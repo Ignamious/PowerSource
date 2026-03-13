@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://d1jihq7dg76v1"]
+
+[ext_resource type="Script" uid="uid://b01au42fgrnrt" path="res://scripts/game/Game.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://nxeja18po0dr" path="res://scripts/world/ChunkManager.gd" id="2_chunkman"]
+[ext_resource type="Script" uid="uid://cu3hpgwdxq5ke" path="res://scripts/entities/Player.gd" id="3_player"]
+[ext_resource type="Script" uid="uid://bd815cdgkvtvh" path="res://scripts/systems/PowerSystem.gd" id="4_power"]
+[ext_resource type="Script" uid="uid://nwco1c0f1b6s" path="res://scripts/systems/ResearchSystem.gd" id="5_research"]
+[ext_resource type="Script" uid="uid://d20q0ubp5q6r" path="res://scripts/systems/FogOfWar.gd" id="6_fog"]
+[ext_resource type="Script" uid="uid://dnyikmd36x6a3" path="res://scripts/systems/CraftingSystem.gd" id="7_crafting"]
+[ext_resource type="Script" uid="uid://l34ixnm64ls5" path="res://scripts/systems/BeltSystem.gd" id="8_belt"]
+[ext_resource type="Script" uid="uid://d4iejmk3xhbdq" path="res://scripts/ui/HUD.gd" id="9_hud"]
+[ext_resource type="Script" uid="uid://43rtwtex0hrj" path="res://scripts/ui/InventoryUI.gd" id="11_inventory"]
+[ext_resource type="Script" uid="uid://d1a4yaslrnp2e" path="res://scripts/ui/ResearchTreeUI.gd" id="12_research_ui"]
+[ext_resource type="Script" uid="uid://btahr4718nca3" path="res://scripts/ui/PauseMenu.gd" id="13_pausemenu"]
+[ext_resource type="Script" uid="uid://bcd6b1n01ds5g" path="res://scripts/ui/WorldMap.gd" id="14_worldmap"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_player"]
+radius = 18.0
+
+[node name="Game" type="Node2D" unique_id=2699612]
+script = ExtResource("1_game")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1181978267]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="WorldRoot" type="Node2D" parent="." unique_id=2053653974]
+
+[node name="ChunkManager" type="Node" parent="WorldRoot" unique_id=708036937]
+script = ExtResource("2_chunkman")
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=176603865]
+z_index = 5
+collision_mask = 2
+script = ExtResource("3_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=1236068913]
+shape = SubResource("CircleShape2D_player")
+
+[node name="PowerSystem" type="Node" parent="." unique_id=1627515099]
+script = ExtResource("4_power")
+
+[node name="ResearchSystem" type="Node" parent="." unique_id=1163456040]
+script = ExtResource("5_research")
+
+[node name="FogOfWar" type="CanvasLayer" parent="." unique_id=1680734546]
+layer = 3
+script = ExtResource("6_fog")
+
+[node name="CraftingSystem" type="Node" parent="." unique_id=156855251]
+script = ExtResource("7_crafting")
+
+[node name="BeltSystem" type="Node" parent="." unique_id=511515738]
+script = ExtResource("8_belt")
+
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=2143883584]
+layer = 5
+
+[node name="HUD" type="Control" parent="UILayer" unique_id=1569746645]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_hud")
+
+[node name="InventoryUI" type="Control" parent="UILayer" unique_id=1774418803]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("11_inventory")
+
+[node name="ResearchTreeUI" type="Control" parent="UILayer" unique_id=1354920045]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("12_research_ui")
+
+[node name="Notifications" type="Control" parent="UILayer" unique_id=628889406]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WorldMapUI" type="Control" parent="UILayer" unique_id=1210145266]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("14_worldmap")
+
+[node name="PauseMenuUI" type="Control" parent="UILayer" unique_id=1668891713]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("13_pausemenu")
