@@ -182,8 +182,7 @@ class _ChestDrawNode extends Node2D:
 				fill_color = Color(0.9, 0.7, 0.1)  ## Yellow when getting full
 			draw_rect(Rect2(5, bar_y, (width - 10) * fill, bar_h), fill_color)
 
-		## ── Item color swatches (up to 5 items) ──
-		## Shows what's inside at a glance
+		## ── Item icons (up to 5 items; icon.svg fallback when no icon) ──
 		var swatch_size := 14
 		var swatch_margin := 4
 		var swatch_y := height * 0.25
@@ -192,12 +191,14 @@ class _ChestDrawNode extends Node2D:
 			if items_shown >= 5:
 				break
 			var item_def: Dictionary = GameData.get_item(item_id)
-			var item_color: Color = item_def.get("color", Color(0.5, 0.5, 0.5))
-			var swatch_x := swatch_margin + items_shown * (swatch_size + swatch_margin)
-			draw_rect(Rect2(swatch_x, swatch_y, swatch_size, swatch_size), item_color)
-			draw_rect(Rect2(swatch_x, swatch_y, swatch_size, swatch_size),
-				Color(1,1,1,0.4), false)
-			items_shown += 1
+			var item_tex: Texture2D = GameData.load_texture(
+				item_def.get("icon", ""), item_def.get("icon_fallback", ""))
+			if item_tex:
+				var swatch_x := swatch_margin + items_shown * (swatch_size + swatch_margin)
+				draw_texture_rect(item_tex, Rect2(swatch_x, swatch_y, swatch_size, swatch_size), false)
+				draw_rect(Rect2(swatch_x, swatch_y, swatch_size, swatch_size),
+					Color(1, 1, 1, 0.4), false)
+				items_shown += 1
 
 		## ── Border ──
 		draw_rect(Rect2(0, 0, width, height), base_color.darkened(0.5), false)

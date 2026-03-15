@@ -68,6 +68,19 @@ var resource_amounts: PackedInt32Array
 ## Higher depth → slower extraction speed for miners.
 var resource_depths: PackedByteArray
 
+## Resource density level per tile (0 = none, 1–4 from outer to center).
+## Used for selecting the correct density asset sprite.
+var resource_densities: PackedByteArray
+
+## Per-tile variant index for rendering (seeded random, 0–3).
+## Used to pick between multiple tile asset variants for visual variety.
+var tile_variants: PackedByteArray
+
+## Tree data for this chunk.
+## Array of dictionaries: {local_x, local_y, tree_type, health, growth_stage}
+## Populated by WorldGenerator, modified by chopping.
+var tree_data: Array = []
+
 # ─────────────────────────────────────────────
 # GAMEPLAY STATE (changes during play)
 # ─────────────────────────────────────────────
@@ -120,7 +133,7 @@ func apply_generation_data(gen_data: Dictionary) -> void:
 	tile_data = gen_data.get("tile_data", PackedByteArray())
 	resource_data = gen_data.get("resource_data", PackedByteArray())
 	resource_amounts = gen_data.get("resource_amounts", PackedInt32Array())
-	## Default: surface level (1) if not supplied (e.g. old world gen)
+
 	var rd: PackedByteArray = gen_data.get("resource_depths", PackedByteArray())
 	if rd.size() == TILE_COUNT:
 		resource_depths = rd
@@ -129,7 +142,24 @@ func apply_generation_data(gen_data: Dictionary) -> void:
 		resource_depths.resize(TILE_COUNT)
 		resource_depths.fill(1)
 
-	# Validate data size
+	var rdens: PackedByteArray = gen_data.get("resource_densities", PackedByteArray())
+	if rdens.size() == TILE_COUNT:
+		resource_densities = rdens
+	else:
+		resource_densities = PackedByteArray()
+		resource_densities.resize(TILE_COUNT)
+		resource_densities.fill(0)
+
+	var tv: PackedByteArray = gen_data.get("tile_variants", PackedByteArray())
+	if tv.size() == TILE_COUNT:
+		tile_variants = tv
+	else:
+		tile_variants = PackedByteArray()
+		tile_variants.resize(TILE_COUNT)
+		tile_variants.fill(0)
+
+	tree_data = gen_data.get("tree_data", [])
+
 	if tile_data.size() != TILE_COUNT:
 		push_error("Chunk %d,%d: tile_data wrong size %d (expected %d)" % [
 			chunk_x, chunk_y, tile_data.size(), TILE_COUNT])
@@ -331,14 +361,13 @@ func to_dict() -> Dictionary:
 	return {
 		"cx": chunk_x,
 		"cy": chunk_y,
-		# Store as plain arrays of byte values (0-255 each).
-		# Do NOT use to_int32_array() — that packs 4 bytes per int32,
-		# and PackedByteArray(array_of_int32) only keeps the low byte
-		# of each element, shrinking 1024 bytes → 256 (data loss).
 		"tile_data": Array(tile_data),
 		"resource_data": Array(resource_data),
 		"resource_amounts": Array(resource_amounts),
 		"resource_depths": Array(resource_depths),
+		"resource_densities": Array(resource_densities),
+		"tile_variants": Array(tile_variants),
+		"tree_data": tree_data,
 		"buildings": placed_buildings,
 		"ground_items": ground_items,
 	}
@@ -371,7 +400,6 @@ func from_dict(data: Dictionary) -> void:
 	var ra: Array = data.get("resource_amounts", [])
 	resource_amounts = PackedInt32Array(ra)
 
-	## Restore resource depth (fill with 1s for old saves that lack this key)
 	var rdepth: Array = data.get("resource_depths", [])
 	if rdepth.size() == TILE_COUNT:
 		resource_depths = PackedByteArray(rdepth)
@@ -379,6 +407,24 @@ func from_dict(data: Dictionary) -> void:
 		resource_depths = PackedByteArray()
 		resource_depths.resize(TILE_COUNT)
 		resource_depths.fill(1)
+
+	var rdens: Array = data.get("resource_densities", [])
+	if rdens.size() == TILE_COUNT:
+		resource_densities = PackedByteArray(rdens)
+	else:
+		resource_densities = PackedByteArray()
+		resource_densities.resize(TILE_COUNT)
+		resource_densities.fill(0)
+
+	var tv: Array = data.get("tile_variants", [])
+	if tv.size() == TILE_COUNT:
+		tile_variants = PackedByteArray(tv)
+	else:
+		tile_variants = PackedByteArray()
+		tile_variants.resize(TILE_COUNT)
+		tile_variants.fill(0)
+
+	tree_data = data.get("tree_data", [])
 
 	# JSON serialises Dictionary int-keys as strings, so we must convert
 	# them back to int here — otherwise occupied_tiles reconstruction (and

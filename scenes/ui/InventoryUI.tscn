@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://db2uqwxufcbug"]
+
+[ext_resource type="Script" uid="uid://43rtwtex0hrj" path="res://scripts/ui/InventoryUI.gd" id="1_p0ay3"]
+
+[node name="InventoryUI" type="Control" unique_id=1210128453]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_p0ay3")
+
+[node name="WindowPanel" type="PanelContainer" parent="." unique_id=738888479]
+layout_mode = 0
+
+[node name="RootVBox" type="VBoxContainer" parent="WindowPanel" unique_id=808070530]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="WindowPanel/RootVBox" unique_id=1163523290]
+layout_mode = 2
+
+[node name="CharacterBtn" type="Button" parent="WindowPanel/RootVBox/Header" unique_id=1668355521]
+layout_mode = 2
+text = "CHARACTER"
+
+[node name="HeaderSpacer" type="Control" parent="WindowPanel/RootVBox/Header" unique_id=1367178685]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CloseBtn" type="Button" parent="WindowPanel/RootVBox/Header" unique_id=196958807]
+layout_mode = 2
+text = "X"
+
+[node name="BodyHBox" type="HBoxContainer" parent="WindowPanel/RootVBox" unique_id=469379930]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="InventoryPanel" type="PanelContainer" parent="WindowPanel/RootVBox/BodyHBox" unique_id=125471127]
+custom_minimum_size = Vector2(363, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="InvVBox" type="VBoxContainer" parent="WindowPanel/RootVBox/BodyHBox/InventoryPanel" unique_id=403819252]
+layout_mode = 2
+
+[node name="InvLabel" type="Label" parent="WindowPanel/RootVBox/BodyHBox/InventoryPanel/InvVBox" unique_id=2096620420]
+layout_mode = 2
+text = "INVENTORY"
+
+[node name="InvGrid" type="GridContainer" parent="WindowPanel/RootVBox/BodyHBox/InventoryPanel/InvVBox" unique_id=1113639455]
+layout_mode = 2
+columns = 10
+
+[node name="InvSlot1" type="Button" parent="WindowPanel/RootVBox/BodyHBox/InventoryPanel/InvVBox/InvGrid" unique_id=62636221]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "1"
+
+[node name="InvSlot2" type="Button" parent="WindowPanel/RootVBox/BodyHBox/InventoryPanel/InvVBox/InvGrid" unique_id=427287996]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "2"
+
+[node name="InvSlot3" type="Button" parent="WindowPanel/RootVBox/BodyHBox/InventoryPanel/InvVBox/InvGrid" unique_id=2056952302]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "3"
+
+[node name="InvSlot4" type="Button" parent="WindowPanel/RootVBox/BodyHBox/InventoryPanel/InvVBox/InvGrid" unique_id=1186870763]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "4"
+
+[node name="BuildMenuPanel" type="PanelContainer" parent="WindowPanel/RootVBox/BodyHBox" unique_id=26599582]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BuildVBox" type="VBoxContainer" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel" unique_id=123637898]
+layout_mode = 2
+
+[node name="CategoryTabs" type="HBoxContainer" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox" unique_id=368255247]
+layout_mode = 2
+
+[node name="CatAll" type="Button" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox/CategoryTabs" unique_id=749657754]
+layout_mode = 2
+text = "All"
+
+[node name="CatItems" type="Button" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox/CategoryTabs" unique_id=1535485110]
+layout_mode = 2
+text = "Items"
+
+[node name="CatMining" type="Button" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox/CategoryTabs" unique_id=1250395407]
+layout_mode = 2
+text = "Mining"
+
+[node name="CatPower" type="Button" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox/CategoryTabs" unique_id=869458151]
+layout_mode = 2
+text = "Power"
+
+[node name="BuildScroll" type="ScrollContainer" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox" unique_id=2116719502]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BuildGrid" type="GridContainer" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox/BuildScroll" unique_id=452204502]
+layout_mode = 2
+columns = 5
+
+[node name="BuildSlot1" type="Button" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox/BuildScroll/BuildGrid" unique_id=714290856]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "B1"
+
+[node name="BuildSlot2" type="Button" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox/BuildScroll/BuildGrid" unique_id=2059082884]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "B2"
+
+[node name="BuildSlot3" type="Button" parent="WindowPanel/RootVBox/BodyHBox/BuildMenuPanel/BuildVBox/BuildScroll/BuildGrid" unique_id=1368810569]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "B3"
+
+[node name="SidebarPanel" type="PanelContainer" parent="WindowPanel/RootVBox/BodyHBox" unique_id=1895068540]
+visible = false
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+
+[node name="SidebarVBox" type="VBoxContainer" parent="WindowPanel/RootVBox/BodyHBox/SidebarPanel" unique_id=2145128272]
+layout_mode = 2
+
+[node name="SidebarLabel" type="Label" parent="WindowPanel/RootVBox/BodyHBox/SidebarPanel/SidebarVBox" unique_id=91582870]
+layout_mode = 2
+text = "DETAILS"
+
+[node name="DetailLabel" type="Label" parent="WindowPanel/RootVBox/BodyHBox/SidebarPanel/SidebarVBox" unique_id=370920339]
+layout_mode = 2
+text = "Middle-click an item to see details here."
+
+[node name="SidebarSpacer" type="Control" parent="WindowPanel/RootVBox/BodyHBox/SidebarPanel/SidebarVBox" unique_id=2055112897]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SidebarCloseBtn" type="Button" parent="WindowPanel/RootVBox/BodyHBox/SidebarPanel/SidebarVBox" unique_id=750548199]
+layout_mode = 2
+text = "Close"

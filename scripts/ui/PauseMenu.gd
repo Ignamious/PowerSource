@@ -28,6 +28,12 @@ var _is_multiplayer: bool = false
 var _main_page:     VBoxContainer  = null
 var _settings_page: ScrollContainer = null
 var _keybinds_overlay: Control = null  ## Full-screen keybind editor overlay
+var _save_dialog:   Control = null    ## Save name dialog (LineEdit + Save/Cancel)
+var _save_name_edit: LineEdit = null
+var _load_dialog:   Control = null    ## Load game popup (list of saves)
+var _load_list_container: VBoxContainer = null
+var _load_scroll: ScrollContainer = null
+var _load_empty_label: Label = null
 
 # Keybind rebind capture state
 var _rebind_action_id: String = ""
@@ -44,6 +50,7 @@ var _slider_ambient: HSlider    = null
 var _slider_render:  HSlider    = null
 var _check_vsync:    CheckButton = null
 var _check_grid:     CheckButton = null
+var _opt_hotbar_rows: OptionButton = null
 
 # ─────────────────────────────────────────────
 # LIFECYCLE
@@ -139,7 +146,90 @@ func _build_ui() -> void:
 	_settings_page.visible = false
 	vbox.add_child(_settings_page)
 
+	_build_save_dialog()
+	vbox.add_child(_save_dialog)
 
+	_build_load_dialog()
+	vbox.add_child(_load_dialog)
+
+
+
+func _build_save_dialog() -> void:
+	_save_dialog = VBoxContainer.new()
+	_save_dialog.visible = false
+	_save_dialog.add_theme_constant_override("separation", 10)
+
+	var lbl := Label.new()
+	lbl.text = "Save name:"
+	lbl.add_theme_color_override("font_color", COLOR_TEXT)
+	_save_dialog.add_child(lbl)
+
+	_save_name_edit = LineEdit.new()
+	_save_name_edit.custom_minimum_size = Vector2(260, 0)
+	_save_name_edit.placeholder_text = "PowerSource-2026-03-13-23-50"
+	_save_dialog.add_child(_save_name_edit)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var save_btn := Button.new()
+	save_btn.text = "Save"
+	_make_btn_style(save_btn, COLOR_BTN, COLOR_BTN_HOVER)
+	save_btn.pressed.connect(_on_save_dialog_confirm)
+	var cancel_btn := Button.new()
+	cancel_btn.text = "Cancel"
+	_make_btn_style(cancel_btn, COLOR_BTN, COLOR_BTN_HOVER)
+	cancel_btn.pressed.connect(_on_save_dialog_cancel)
+	row.add_child(save_btn)
+	row.add_child(cancel_btn)
+	_save_dialog.add_child(row)
+
+func _build_load_dialog() -> void:
+	_load_dialog = VBoxContainer.new()
+	_load_dialog.visible = false
+	_load_dialog.add_theme_constant_override("separation", 10)
+
+	var title := Label.new()
+	title.text = "Load Game"
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", COLOR_ACCENT)
+	_load_dialog.add_child(title)
+
+	_load_empty_label = Label.new()
+	_load_empty_label.text = "No save games found."
+	_load_empty_label.add_theme_color_override("font_color", COLOR_TEXT_DIM)
+	_load_empty_label.add_theme_font_size_override("font_size", 12)
+	_load_empty_label.visible = false
+	_load_dialog.add_child(_load_empty_label)
+
+	_load_scroll = ScrollContainer.new()
+	_load_scroll.custom_minimum_size = Vector2(0, 200)
+	_load_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_load_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_load_list_container = VBoxContainer.new()
+	_load_list_container.add_theme_constant_override("separation", 4)
+	_load_list_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_load_scroll.add_child(_load_list_container)
+	_load_dialog.add_child(_load_scroll)
+
+	var cancel_btn := Button.new()
+	cancel_btn.text = "Cancel"
+	_make_btn_style(cancel_btn, COLOR_BTN, COLOR_BTN_HOVER)
+	cancel_btn.pressed.connect(_on_load_dialog_cancel)
+	_load_dialog.add_child(cancel_btn)
+
+func _make_btn_style(btn: Button, col: Color, col_hover: Color) -> void:
+	var sn := StyleBoxFlat.new()
+	sn.bg_color = col
+	sn.border_color = COLOR_BTN_BORDER
+	sn.set_border_width_all(1)
+	sn.set_corner_radius_all(5)
+	sn.set_content_margin_all(6)
+	var sh := sn.duplicate() as StyleBoxFlat
+	sh.bg_color = col_hover
+	btn.add_theme_stylebox_override("normal", sn)
+	btn.add_theme_stylebox_override("hover", sh)
+	btn.add_theme_stylebox_override("pressed", sh)
+	btn.add_theme_color_override("font_color", COLOR_TEXT)
 
 func _build_main_page() -> VBoxContainer:
 	var page := VBoxContainer.new()
@@ -197,6 +287,8 @@ func _build_settings_page() -> ScrollContainer:
 	_make_section(page, "GAMEPLAY")
 	_check_grid = _make_toggle(page, "Show Building Grid", Settings.gameplay_show_grid)
 	_check_grid.toggled.connect(func(on: bool): Settings.gameplay_show_grid = on)
+	_opt_hotbar_rows = _make_option_row(page, "Hotbar rows", ["1", "2", "3"], _get_hotbar_rows_index())
+	_opt_hotbar_rows.item_selected.connect(_on_hotbar_rows_changed)
 
 	_make_sep(page)
 	_make_btn(page, "Keybinds...", COLOR_BTN, COLOR_BTN_HOVER, _on_keybinds_pressed)
@@ -253,6 +345,25 @@ func _make_section(parent: Node, text: String) -> void:
 	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", COLOR_ACCENT)
 	parent.add_child(lbl)
+
+func _make_option_row(parent: Node, label_text: String, options: Array, initial: int) -> OptionButton:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(row)
+	var lbl := Label.new()
+	lbl.text = label_text
+	lbl.custom_minimum_size = Vector2(130, 0)
+	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.add_theme_color_override("font_color", COLOR_TEXT)
+	row.add_child(lbl)
+	var opt := OptionButton.new()
+	opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for o in options:
+		opt.add_item(str(o))
+	opt.select(clampi(initial, 0, options.size() - 1))
+	row.add_child(opt)
+	return opt
 
 
 func _make_slider(parent: Node, label: String, init_val: float,
@@ -535,6 +646,8 @@ func _show_main_page() -> void:
 		_main_page.visible = true
 	if _settings_page:
 		_settings_page.visible = false
+	if _load_dialog:
+		_load_dialog.visible = false
 	_close_keybinds_overlay()
 
 
@@ -546,6 +659,16 @@ func _show_settings_page() -> void:
 		_settings_page.visible = true
 
 
+func _get_hotbar_rows_index() -> int:
+	if _game_ref and _game_ref.get("player"):
+		# hotbar_visible_count 1->0, 2->1, 3->2
+		return clampi(_game_ref.player.hotbar_visible_count - 1, 0, 2)
+	return 0
+
+func _on_hotbar_rows_changed(index: int) -> void:
+	if _game_ref and _game_ref.get("player"):
+		_game_ref.player.set_hotbar_visible_count(index + 1)
+
 func _refresh_settings_values() -> void:
 	if _slider_master:  _slider_master.value        = Settings.audio_master_volume
 	if _slider_music:   _slider_music.value         = Settings.audio_music_volume
@@ -554,6 +677,7 @@ func _refresh_settings_values() -> void:
 	if _slider_render:  _slider_render.value        = float(Settings.graphics_render_distance)
 	if _check_vsync:    _check_vsync.button_pressed = Settings.graphics_vsync
 	if _check_grid:     _check_grid.button_pressed  = Settings.gameplay_show_grid
+	if _opt_hotbar_rows: _opt_hotbar_rows.select(_get_hotbar_rows_index())
 
 # ─────────────────────────────────────────────
 # BUTTON HANDLERS
@@ -565,15 +689,63 @@ func _on_resume_pressed() -> void:
 
 
 func _on_save_pressed() -> void:
-	if _game_ref and _game_ref.has_method("save_game"):
-		_game_ref.save_game()
+	_save_name_edit.text = SaveManager.get_default_manual_save_name()
+	_save_dialog.visible = true
+	_save_name_edit.grab_focus()
 
+func _on_save_dialog_confirm() -> void:
+	var name_text: String = _save_name_edit.text.strip_edges()
+	if name_text.is_empty():
+		name_text = SaveManager.get_default_manual_save_name()
+	if _game_ref and _game_ref.has_method("save_manual"):
+		_game_ref.save_manual(name_text)
+	_save_dialog.visible = false
+
+func _on_save_dialog_cancel() -> void:
+	_save_dialog.visible = false
 
 func _on_load_pressed() -> void:
-	if _game_ref and _game_ref.has_method("close_pause_menu"):
-		_game_ref.close_pause_menu()
-	if _game_ref and _game_ref.has_method("reload_current_save"):
-		_game_ref.reload_current_save()
+	if _main_page:
+		_main_page.visible = false
+	_load_dialog.visible = true
+	_populate_load_list()
+
+func _populate_load_list() -> void:
+	for child in _load_list_container.get_children():
+		child.queue_free()
+
+	var slots: Array = SaveManager.get_saved_slots()
+	if slots.is_empty():
+		_load_empty_label.visible = true
+		_load_scroll.visible = false
+		return
+
+	_load_empty_label.visible = false
+	_load_scroll.visible = true
+
+	for entry in slots:
+		var key: String = entry["key"]
+		var display_name: String = entry.get("display_name", key)
+		var btn := Button.new()
+		btn.text = display_name
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.custom_minimum_size = Vector2(0, 36)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_make_btn_style(btn, COLOR_BTN, COLOR_BTN_HOVER)
+		btn.pressed.connect(_on_load_slot_pressed.bind(key))
+		_load_list_container.add_child(btn)
+
+func _on_load_slot_pressed(save_key: String) -> void:
+	_load_dialog.visible = false
+	if _main_page:
+		_main_page.visible = true
+	get_node("/root/Main").load_game(save_key)
+
+func _on_load_dialog_cancel() -> void:
+	_load_dialog.visible = false
+	if _main_page:
+		_main_page.visible = true
 
 
 func _on_settings_pressed() -> void:
@@ -598,6 +770,4 @@ func _on_return_to_menu_pressed() -> void:
 
 
 func _on_quit_pressed() -> void:
-	if _game_ref and _game_ref.has_method("save_game"):
-		_game_ref.save_game()
 	get_tree().quit()

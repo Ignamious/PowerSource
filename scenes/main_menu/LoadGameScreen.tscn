@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://bujfhdhgauanu"]
+
+[ext_resource type="Script" uid="uid://syjk85jwxpvs" path="res://scripts/ui/LoadGameScreen.gd" id="1_loadgame"]
+
+[node name="LoadGameScreen" type="Control" unique_id=1196401251]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_loadgame")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1511168198]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer" unique_id=961437727]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Title" type="Label" parent="CenterContainer/MainVBox" unique_id=1865084098]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.6, 0.08, 1)
+theme_override_font_sizes/font_size = 42
+text = "Load Game"
+horizontal_alignment = 1
+
+[node name="EmptyLabel" type="Label" parent="CenterContainer/MainVBox" unique_id=684294302]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.52, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+text = "No save games found."
+horizontal_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/MainVBox" unique_id=110981613]
+custom_minimum_size = Vector2(0, 320)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ListVBox" type="VBoxContainer" parent="CenterContainer/MainVBox/ScrollContainer" unique_id=2099085555]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="BackButton" type="Button" parent="CenterContainer/MainVBox" unique_id=342327640]
+custom_minimum_size = Vector2(280, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"

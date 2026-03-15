@@ -37,6 +37,10 @@ window/stretch/mode="canvas_items"
 version_control/plugin_name="GitPlugin"
 version_control/autoload_on_startup=true
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg", "res://addons/to-do-list/plugin.cfg")
+
 [input]
 
 #---KEYBOARDBINDINGS---#ThesecanberemappedbytheplayerinSettingsui_accept={

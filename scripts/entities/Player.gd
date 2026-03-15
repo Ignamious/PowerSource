@@ -39,7 +39,7 @@ const BASE_MOVE_SPEED     := 1600.0   # pixels/sec
 const BASE_MAX_POWER      := 100_000.0  # Joules (100 kJ)
 const BASE_SOLAR_GEN_RATE := 50.0    # Watts (50W)
 const BASE_MINING_SPEED   := 1.0     # multiplier
-const BASE_INVENTORY_SIZE := 30      # slots
+var BASE_INVENTORY_SIZE := 60      # slots
 const BASE_REACH          := 6       # tiles
 
 ## Power costs per action
@@ -52,7 +52,7 @@ const POWER_COST_MOVE_PER_M  := 5.0    # Joules per pixel moved (very low)
 const SLEEP_THRESHOLD := 0.05  # 5% of max power
 
 ## Tile size (must match ChunkManager.TILE_SIZE)
-const TILE_SIZE := 64
+const TILE_SIZE := 32
 
 # ─────────────────────────────────────────────
 # STATS (base values, modified by upgrades)
@@ -111,11 +111,23 @@ var selected_slot: int = 0
 ## Index = row * 10 + col.  null = empty slot.
 var hotbar: Array = []
 
-## Which row the 1–0 number keys currently control (0-9).
+## Which row the 1–0 number keys currently control (0-9). Derived from hotbar_slot_mapping[hotbar_active_slot].
 var hotbar_active_row: int = 0
 
-## First visible row shown in the HUD (rows scroll_offset .. scroll_offset+2).
+## How many hotbar rows to show (1-3). Per-save setting.
+var hotbar_visible_count: int = 1
+
+## Which of the 10 rows each visible slot displays. [0,1,2] = show rows 0,1,2. Per-save.
+var hotbar_slot_mapping: Array = [0, 1, 2]
+
+## Which visible slot (0, 1, or 2) is active. Active row = hotbar_slot_mapping[hotbar_active_slot].
+var hotbar_active_slot: int = 0
+
+## @deprecated Kept for save compatibility. Replaced by hotbar_slot_mapping.
 var hotbar_row_scroll: int = 0
+
+## When true (single-player pause menu open), movement and actions are disabled.
+var _game_paused: bool = false
 
 # ─────────────────────────────────────────────
 # STATE
@@ -172,6 +184,7 @@ func _ready() -> void:
 	_build_visual()
 	_init_hotbar()
 	EventBus.ui_blocking_input.connect(func(blocked: bool) -> void: _ui_is_blocking = blocked)
+	EventBus.game_paused.connect(_on_game_paused)
 
 func _init_hotbar() -> void:
 	hotbar.resize(100)
@@ -181,14 +194,19 @@ func _init_hotbar() -> void:
 func set_chunk_manager(cm: ChunkManager) -> void:
 	_chunk_manager = cm
 
+func _on_game_paused(is_paused: bool) -> void:
+	_game_paused = is_paused
+
 func _process(delta: float) -> void:
+	if _game_paused:
+		return
 	_update_power(delta)
 	_handle_mining_progress(delta)
 	_update_build_ghost()
 
 func _physics_process(delta: float) -> void:
-	if is_sleeping:
-		return  # Bot can't move while in sleep mode
+	if _game_paused or is_sleeping:
+		return  # Bot can't move while paused or in sleep mode
 
 	var move_dir := Vector2.ZERO
 
@@ -202,8 +220,21 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length() > 0:
 		move_dir = move_dir.normalized()
 
+	# Biome speed modifier and walkability check
+	var biome_modifier: float = 1.0
+	if _chunk_manager and move_dir.length_squared() > 0:
+		var target_px := position + move_dir * 4.0
+		var tx: int = floori(target_px.x / TILE_SIZE)
+		var ty: int = floori(target_px.y / TILE_SIZE)
+		var biome_id: int = _chunk_manager.get_tile_at_world(tx, ty)
+		if biome_id >= 0:
+			if not GameData.is_biome_walkable(biome_id):
+				move_dir = Vector2.ZERO
+			else:
+				biome_modifier = 1.0 + GameData.get_biome_speed_modifier(biome_id)
+
 	# Apply speed
-	var speed := BASE_MOVE_SPEED * move_speed_multiplier
+	var speed := BASE_MOVE_SPEED * move_speed_multiplier * biome_modifier
 	velocity = move_dir * speed
 
 	# Built-in Godot physics movement with collision
@@ -223,7 +254,7 @@ func _physics_process(delta: float) -> void:
 # ─────────────────────────────────────────────
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_sleeping:
+	if _game_paused or is_sleeping:
 		return
 
 	if event is InputEventMouseButton:
@@ -779,6 +810,9 @@ func initialize_new() -> void:
 	current_power = max_power * 0.8
 	inventory.clear()
 	applied_upgrades.clear()
+	hotbar_visible_count = 1
+	hotbar_slot_mapping = [0, 1, 2]
+	hotbar_active_slot = 0
 	hotbar_active_row = 0
 	hotbar_row_scroll = 0
 	_init_hotbar()
@@ -797,6 +831,9 @@ func to_save_data() -> Dictionary:
 		"hotbar": hotbar,
 		"hotbar_active_row": hotbar_active_row,
 		"hotbar_row_scroll": hotbar_row_scroll,
+		"hotbar_visible_count": hotbar_visible_count,
+		"hotbar_slot_mapping": hotbar_slot_mapping.duplicate(),
+		"hotbar_active_slot": hotbar_active_slot,
 		"applied_upgrades": applied_upgrades,
 		"equipped": equipped,
 	}
@@ -817,8 +854,28 @@ func from_save_data(data: Dictionary) -> void:
 	_init_hotbar()
 	for i in mini(saved_hotbar.size(), 100):
 		hotbar[i] = saved_hotbar[i]
-	hotbar_active_row = data.get("hotbar_active_row", 0)
-	hotbar_row_scroll = data.get("hotbar_row_scroll", 0)
+	hotbar_visible_count = clampi(data.get("hotbar_visible_count", 1), 1, 3)
+	var saved_mapping: Array = data.get("hotbar_slot_mapping", [])
+	if saved_mapping.is_empty():
+		# Old save: use hotbar_row_scroll for slot mapping
+		var scroll: int = clampi(data.get("hotbar_row_scroll", 0), 0, 7)
+		hotbar_slot_mapping = [scroll, scroll + 1, scroll + 2]
+		for i in range(3):
+			hotbar_slot_mapping[i] = clampi(hotbar_slot_mapping[i], 0, 9)
+		hotbar_active_row = clampi(data.get("hotbar_active_row", 0), 0, 9)
+		# Find which slot shows the active row
+		hotbar_active_slot = 0
+		for i in range(hotbar_visible_count):
+			if hotbar_slot_mapping[i] == hotbar_active_row:
+				hotbar_active_slot = i
+				break
+	else:
+		hotbar_slot_mapping = [0, 1, 2]
+		for i in range(mini(saved_mapping.size(), 3)):
+			hotbar_slot_mapping[i] = clampi(int(saved_mapping[i]), 0, 9)
+		hotbar_active_slot = clampi(data.get("hotbar_active_slot", 0), 0, hotbar_visible_count - 1)
+		hotbar_active_row = hotbar_slot_mapping[hotbar_active_slot]
+	hotbar_row_scroll = data.get("hotbar_row_scroll", 0)  # Keep for compat
 	applied_upgrades = data.get("applied_upgrades", {})
 	equipped = data.get("equipped", {})
 
@@ -847,24 +904,46 @@ func get_hotbar_item(row: int, col: int):
 func get_selected_hotbar_item():
 	return get_hotbar_item(hotbar_active_row, selected_slot)
 
-## Scroll hotbar visible rows up (-1) or down (+1). Clamps to valid range.
+## Scroll hotbar active slot (X key). Cycles through visible slots.
 func scroll_hotbar_rows(direction: int) -> void:
-	hotbar_row_scroll = clamp(hotbar_row_scroll + direction, 0, 7)  # max 7 = rows 7/8/9 visible
-	# Keep active row in visible range
-	if hotbar_active_row < hotbar_row_scroll:
-		hotbar_active_row = hotbar_row_scroll
-	elif hotbar_active_row > hotbar_row_scroll + 2:
-		hotbar_active_row = hotbar_row_scroll + 2
+	hotbar_active_slot = (hotbar_active_slot + direction) % hotbar_visible_count
+	if hotbar_active_slot < 0:
+		hotbar_active_slot += hotbar_visible_count
+	hotbar_active_row = hotbar_slot_mapping[hotbar_active_slot]
 	EventBus.player_inventory_changed.emit(inventory)
 
-## Set the active row (keyboard control row). Adjusts scroll if needed.
+## Set the active row (0-9). Finds matching visible slot or slot 0.
 func set_hotbar_active_row(row: int) -> void:
 	hotbar_active_row = clamp(row, 0, 9)
-	# Scroll to show the active row if it's out of view
-	if hotbar_active_row < hotbar_row_scroll:
-		hotbar_row_scroll = hotbar_active_row
-	elif hotbar_active_row > hotbar_row_scroll + 2:
-		hotbar_row_scroll = hotbar_active_row - 2
+	for i in range(hotbar_visible_count):
+		if hotbar_slot_mapping[i] == hotbar_active_row:
+			hotbar_active_slot = i
+			EventBus.player_inventory_changed.emit(inventory)
+			return
+	hotbar_active_slot = 0
+	EventBus.player_inventory_changed.emit(inventory)
+
+## Set how many hotbar rows to show (1-3). Per-save.
+func set_hotbar_visible_count(count: int) -> void:
+	hotbar_visible_count = clampi(count, 1, 3)
+	hotbar_active_slot = clampi(hotbar_active_slot, 0, hotbar_visible_count - 1)
+	hotbar_active_row = hotbar_slot_mapping[hotbar_active_slot]
+	EventBus.player_inventory_changed.emit(inventory)
+	EventBus.hotbar_config_changed.emit()
+
+## Replace visible slot slot_idx (0,1,2) with hotbar row row (0-9).
+func set_hotbar_slot_mapping(slot_idx: int, row: int) -> void:
+	if slot_idx < 0 or slot_idx > 2:
+		return
+	hotbar_slot_mapping[slot_idx] = clamp(row, 0, 9)
+	if hotbar_active_slot == slot_idx:
+		hotbar_active_row = hotbar_slot_mapping[slot_idx]
+	EventBus.player_inventory_changed.emit(inventory)
+
+## Set active visible slot (0, 1, or 2).
+func set_hotbar_active_slot(slot: int) -> void:
+	hotbar_active_slot = clampi(slot, 0, hotbar_visible_count - 1)
+	hotbar_active_row = hotbar_slot_mapping[hotbar_active_slot]
 	EventBus.player_inventory_changed.emit(inventory)
 
 ## Enter build mode for a building item. Returns true if successful.
@@ -931,7 +1010,7 @@ class _BuildGhostNode extends Node2D:
 	var rotation_dir: int = 0
 
 	func _draw() -> void:
-		const TS := 64  # Must match TILE_SIZE
+		const TS := 32  # Must match TILE_SIZE
 		var w: float = grid_size.x * TS
 		var h: float = grid_size.y * TS
 

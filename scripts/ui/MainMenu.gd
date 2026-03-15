@@ -2,21 +2,20 @@
 ## ============================================================
 ## MAIN MENU SCREEN
 ## ============================================================
-## The first screen the player sees. Shows the game title and
-## navigation buttons. Builds its UI entirely in code so you
-## can easily see and modify the layout without needing to use
-## Godot's visual editor.
+## The first screen the player sees. UI is built from the
+## MainMenu.tscn scene (Button, Label, Container nodes).
+## This script wires up signals and applies theme styling.
 ##
 ## BUTTONS:
 ##   New Game  -> NewGameScreen
 ##   Continue  -> Loads most recent save (grayed out if none)
+##   Load Game -> LoadGameScreen (list all saves)
 ##   Settings  -> SettingsScreen
 ##   Mods      -> ModsScreen
 ##   Exit Game -> Quits the application
 ##
 ## BACKGROUND:
-##   Animated procedural background with "particle" lights to
-##   suggest a running factory without needing art assets.
+##   Animated procedural background on BackgroundCanvas node.
 ## ============================================================
 
 extends Control
@@ -29,11 +28,9 @@ extends Control
 const VERSION_STRING := "v0.1.0 Alpha"
 
 ## Industrial color palette
-const COLOR_BG_TOP    := Color(0.04, 0.06, 0.10)  # Very dark blue-black
-const COLOR_BG_BOT    := Color(0.07, 0.09, 0.14)  # Slightly lighter
+const COLOR_BG_TOP    := Color(0.04, 0.06, 0.10)  # Very dark blue-black (background)
 const COLOR_ACCENT    := Color(0.90, 0.60, 0.08)  # Amber/orange (power color)
 const COLOR_ACCENT2   := Color(0.20, 0.75, 0.45)  # Green (factory active)
-const COLOR_TITLE     := Color(0.95, 0.92, 0.85)  # Near-white for title
 const COLOR_BUTTON_NL := Color(0.12, 0.16, 0.24)  # Button normal bg
 const COLOR_BUTTON_HV := Color(0.20, 0.28, 0.40)  # Button hover bg
 const COLOR_BUTTON_PR := Color(0.25, 0.35, 0.50)  # Button pressed bg
@@ -45,12 +42,19 @@ const PARTICLE_COUNT  := 50
 const PARTICLE_SPEED  := 35.0
 
 # ─────────────────────────────────────────────
-# NODE REFERENCES
+# NODE REFERENCES (from MainMenu.tscn)
 # ─────────────────────────────────────────────
-## These are created in _build_ui() and stored for updates
 
-var _btn_continue: Button = null
-var _bg_canvas: Control = null  # For the animated background
+@onready var _bg_canvas: Control = $BackgroundCanvas
+@onready var _btn_continue: Button = $CenterContainer/MainVBox/ButtonVBox/BtnContinue
+@onready var _continue_subtitle: Label = $CenterContainer/MainVBox/ButtonVBox/ContinueSubtitle
+@onready var _btn_load_game: Button = $CenterContainer/MainVBox/ButtonVBox/BtnLoadGame
+@onready var _btn_new_game: Button = $CenterContainer/MainVBox/ButtonVBox/BtnNewGame
+@onready var _btn_settings: Button = $CenterContainer/MainVBox/ButtonVBox/BtnSettings
+@onready var _btn_mods: Button = $CenterContainer/MainVBox/ButtonVBox/BtnMods
+@onready var _btn_exit: Button = $CenterContainer/MainVBox/ButtonVBox/BtnExit
+@onready var _version_label: Label = $VersionLabel
+@onready var _accent_line: ColorRect = $AccentLine
 
 # ─────────────────────────────────────────────
 # ANIMATION STATE
@@ -70,8 +74,26 @@ func _ready() -> void:
 	# Ensure this control fills the screen
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	# Build UI programmatically
-	_build_ui()
+	# Wire background canvas draw callback
+	_bg_canvas.draw.connect(_draw_background)
+	_accent_line.modulate.a = 0.6
+
+	# Apply styling to menu buttons and connect signals
+	_apply_button_style(_btn_continue, COLOR_BUTTON_NL)
+	_apply_button_style(_btn_load_game, COLOR_BUTTON_NL)
+	_apply_button_style(_btn_new_game, COLOR_BUTTON_NL)
+	_apply_button_style(_btn_settings, COLOR_BUTTON_NL)
+	_apply_button_style(_btn_mods, COLOR_BUTTON_NL)
+	_apply_button_style(_btn_exit, Color(0.70, 0.20, 0.20, 0.8))
+
+	_btn_continue.pressed.connect(_on_continue_pressed)
+	_btn_load_game.pressed.connect(_on_load_game_pressed)
+	_btn_new_game.pressed.connect(_on_new_game_pressed)
+	_btn_settings.pressed.connect(_on_settings_pressed)
+	_btn_mods.pressed.connect(_on_mods_pressed)
+	_btn_exit.pressed.connect(_on_exit_pressed)
+
+	_version_label.text = VERSION_STRING
 
 	# Initialize particles
 	_init_particles()
@@ -81,184 +103,47 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	# Update particles
 	_update_particles(delta)
-	# Redraw the background
 	_bg_canvas.queue_redraw()
 
 # ─────────────────────────────────────────────
-# UI CONSTRUCTION
+# BUTTON STYLING (applied to scene buttons)
 # ─────────────────────────────────────────────
 
-func _build_ui() -> void:
-	# ── ANIMATED BACKGROUND ───────────────────────────────────
-	# A custom-drawn Control node that we redraw every frame
-	_bg_canvas = Control.new()
-	_bg_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_bg_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bg_canvas.draw.connect(_draw_background)
-	add_child(_bg_canvas)
-
-	# ── DECORATIVE ELEMENTS ───────────────────────────────────
-	# Horizontal accent line (industrial divider)
-	var line := ColorRect.new()
-	line.color = COLOR_ACCENT
-	line.custom_minimum_size = Vector2(0, 2)
-	line.set_anchors_preset(Control.PRESET_FULL_RECT)
-	line.anchor_top = 0.14
-	line.anchor_bottom = 0.145
-	line.modulate.a = 0.6
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(line)
-
-	# ── TITLE AREA ────────────────────────────────────────────
-	# Outer container - centers everything horizontally
-	var center_container := CenterContainer.new()
-	center_container.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center_container)
-
-	# VBox to stack title + buttons vertically
-	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.custom_minimum_size = Vector2(420, 0)
-	vbox.add_theme_constant_override("separation", 0)
-	center_container.add_child(vbox)
-
-	# Game title label
-	var title := Label.new()
-	title.text = "POWER SOURCE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 64)
-	title.add_theme_color_override("font_color", COLOR_ACCENT)
-	title.add_theme_constant_override("outline_size", 3)
-	title.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08))
-	vbox.add_child(title)
-
-	# Subtitle
-	var subtitle := Label.new()
-	subtitle.text = "Factory Automation"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 18)
-	subtitle.add_theme_color_override("font_color", Color(0.65, 0.62, 0.55))
-	vbox.add_child(subtitle)
-
-	# Spacer between title and buttons
-	var spacer1 := Control.new()
-	spacer1.custom_minimum_size = Vector2(0, 50)
-	vbox.add_child(spacer1)
-
-	# ── MENU BUTTONS ──────────────────────────────────────────
-	var button_vbox := VBoxContainer.new()
-	button_vbox.add_theme_constant_override("separation", 10)
-	button_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vbox.add_child(button_vbox)
-
-	# Helper: add a styled button
-	_btn_continue = _add_menu_button(button_vbox, "Continue", _on_continue_pressed)
-
-	_add_menu_button(button_vbox, "New Game",  _on_new_game_pressed)
-	_add_menu_button(button_vbox, "Settings",  _on_settings_pressed)
-	_add_menu_button(button_vbox, "Mods",      _on_mods_pressed)
-
-	var spacer2 := Control.new()
-	spacer2.custom_minimum_size = Vector2(0, 20)
-	button_vbox.add_child(spacer2)
-
-	_add_menu_button(button_vbox, "Exit Game", _on_exit_pressed, Color(0.70, 0.20, 0.20, 0.8))
-
-	# ── VERSION TEXT ──────────────────────────────────────────
-	var version_label := Label.new()
-	version_label.text = VERSION_STRING
-	version_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	version_label.anchor_left = 0.0
-	version_label.anchor_top = 1.0
-	version_label.offset_left = 10
-	version_label.offset_top = -30
-	version_label.offset_right = 300
-	version_label.offset_bottom = -8
-	version_label.add_theme_font_size_override("font_size", 13)
-	version_label.add_theme_color_override("font_color", Color(0.40, 0.40, 0.40))
-	add_child(version_label)
-
-	# ── COPYRIGHT ─────────────────────────────────────────────
-	var copy_label := Label.new()
-	copy_label.text = "Press F11 for fullscreen"
-	copy_label.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	copy_label.anchor_right = 0.0
-	copy_label.anchor_top = 1.0
-	copy_label.offset_left = 10
-	copy_label.offset_top = -30
-	copy_label.offset_right = 300
-	copy_label.offset_bottom = -8
-	copy_label.add_theme_font_size_override("font_size", 13)
-	copy_label.add_theme_color_override("font_color", Color(0.35, 0.35, 0.35))
-	add_child(copy_label)
-
-## Helper function to create a styled menu button
-func _add_menu_button(parent: Control, text: String, callback: Callable,
-		bg_color: Color = COLOR_BUTTON_NL) -> Button:
-
-	var btn := Button.new()
-	btn.text = text
-	btn.custom_minimum_size = Vector2(360, 52)
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	# ── STYLE: NORMAL ──────────────────────────────────────
+func _apply_button_style(btn: Button, bg_color: Color) -> void:
 	var style_normal := StyleBoxFlat.new()
 	style_normal.bg_color = bg_color
 	style_normal.border_color = COLOR_ACCENT.darkened(0.4)
-	style_normal.border_width_left   = 2
-	style_normal.border_width_right  = 2
-	style_normal.border_width_top    = 2
-	style_normal.border_width_bottom = 2
-	style_normal.corner_radius_top_left     = 4
-	style_normal.corner_radius_top_right    = 4
-	style_normal.corner_radius_bottom_left  = 4
-	style_normal.corner_radius_bottom_right = 4
-	style_normal.content_margin_left   = 20
-	style_normal.content_margin_right  = 20
-	style_normal.content_margin_top    = 6
-	style_normal.content_margin_bottom = 6
+	style_normal.set_border_width_all(2)
+	style_normal.set_corner_radius_all(4)
+	style_normal.set_content_margin_all(6)
+	style_normal.content_margin_left = 20
+	style_normal.content_margin_right = 20
 
-	# ── STYLE: HOVER ───────────────────────────────────────
 	var style_hover := style_normal.duplicate() as StyleBoxFlat
 	style_hover.bg_color = COLOR_BUTTON_HV
 	style_hover.border_color = COLOR_ACCENT
-	style_hover.border_width_left   = 3
-	style_hover.border_width_right  = 3
-	style_hover.border_width_top    = 3
-	style_hover.border_width_bottom = 3
+	style_hover.set_border_width_all(3)
 
-	# ── STYLE: PRESSED ─────────────────────────────────────
 	var style_pressed := style_normal.duplicate() as StyleBoxFlat
 	style_pressed.bg_color = COLOR_BUTTON_PR
 	style_pressed.border_color = COLOR_ACCENT2
 
-	# ── STYLE: DISABLED ────────────────────────────────────
 	var style_disabled := style_normal.duplicate() as StyleBoxFlat
 	style_disabled.bg_color = Color(0.08, 0.08, 0.08)
 	style_disabled.border_color = Color(0.20, 0.20, 0.20)
 
-	# Apply styles
 	btn.add_theme_stylebox_override("normal", style_normal)
 	btn.add_theme_stylebox_override("hover", style_hover)
 	btn.add_theme_stylebox_override("pressed", style_pressed)
 	btn.add_theme_stylebox_override("disabled", style_disabled)
 	btn.add_theme_stylebox_override("focus", style_hover)
 
-	# Text styling
 	btn.add_theme_font_size_override("font_size", 20)
 	btn.add_theme_color_override("font_color", COLOR_BUTTON_TX)
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
 	btn.add_theme_color_override("font_pressed_color", COLOR_ACCENT2)
 	btn.add_theme_color_override("font_disabled_color", COLOR_BUTTON_DS)
-
-	# Connect callback
-	btn.pressed.connect(callback)
-
-	parent.add_child(btn)
-	return btn
 
 # ─────────────────────────────────────────────
 # BACKGROUND ANIMATION
@@ -345,10 +230,17 @@ func _draw_background() -> void:
 # STATE MANAGEMENT
 # ─────────────────────────────────────────────
 
-## Enable/disable the Continue button based on save file existence
+## Enable/disable the Continue button and show last save name
 func _update_continue_button() -> void:
 	if _btn_continue:
 		_btn_continue.disabled = not SaveManager.has_any_save()
+	if _continue_subtitle:
+		if SaveManager.has_any_save():
+			_continue_subtitle.text = SaveManager.get_most_recent_display_name()
+			_continue_subtitle.visible = true
+		else:
+			_continue_subtitle.text = ""
+			_continue_subtitle.visible = false
 
 # ─────────────────────────────────────────────
 # BUTTON CALLBACKS
@@ -359,13 +251,14 @@ func _on_new_game_pressed() -> void:
 	get_node("/root/Main").go_to("new_game")
 
 func _on_continue_pressed() -> void:
-	# Load the most recently saved game
-	var slot := SaveManager.get_most_recent_slot()
-	if slot >= 0:
-		get_node("/root/Main").load_game(slot)
+	var key: String = SaveManager.get_most_recent_save_key()
+	if not key.is_empty():
+		get_node("/root/Main").load_game(key)
 	else:
-		# This shouldn't happen (button should be disabled), but just in case
 		push_warning("MainMenu: Continue pressed but no save found!")
+
+func _on_load_game_pressed() -> void:
+	get_node("/root/Main").go_to("load_game")
 
 func _on_settings_pressed() -> void:
 	get_node("/root/Main").go_to("settings")

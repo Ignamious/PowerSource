@@ -1,0 +1,266 @@
+[gd_scene format=3 uid="uid://bf8gssfq57f4n"]
+
+[ext_resource type="Script" uid="uid://d4iejmk3xhbdq" path="res://scripts/ui/HUD.gd" id="1_kw0id"]
+[ext_resource type="Texture2D" uid="uid://4le555j8q66i" path="res://assets/hotbar/button.png" id="2_atyv1"]
+
+[node name="HUD" type="Control" unique_id=1406176822]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_kw0id")
+metadata/_edit_horizontal_guides_ = [690.0, 717.0]
+
+[node name="PowerPanel" type="ColorRect" parent="." unique_id=467745842]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 300.0
+offset_bottom = 60.0
+color = Color(0.05, 0.07, 0.12, 0.85)
+
+[node name="PowerIcon" type="Label" parent="." unique_id=1300575666]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 16.0
+offset_right = 45.0
+offset_bottom = 50.0
+text = "⚡"
+
+[node name="PowerBar" type="ProgressBar" parent="." unique_id=1676557854]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 18.0
+offset_right = 290.0
+offset_bottom = 40.0
+max_value = 1.0
+value = 0.8
+
+[node name="PowerLabel" type="Label" parent="." unique_id=1575625092]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 40.0
+offset_right = 290.0
+offset_bottom = 60.0
+text = "100 kJ / 100 kJ"
+
+[node name="TimePanel" type="ColorRect" parent="." unique_id=1284610930]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -180.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 50.0
+color = Color(0.05, 0.07, 0.12, 0.85)
+
+[node name="TimeLabel" type="Label" parent="." unique_id=194324389]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -175.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = 46.0
+text = "Day 1  00:00"
+
+[node name="HotbarBg" type="ColorRect" parent="." unique_id=350767785]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -218.0
+offset_top = -134.0
+offset_right = 218.0
+offset_bottom = -6.0
+color = Color(0.08, 0.1, 0.16, 0.9)
+
+[node name="HotbarRoot" type="HBoxContainer" parent="." unique_id=1338796099]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -214.0
+offset_top = -130.0
+offset_right = 214.0
+offset_bottom = -8.0
+
+[node name="HotbarRowsVbox" type="VBoxContainer" parent="HotbarRoot" unique_id=543639704]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Row0" type="HBoxContainer" parent="HotbarRoot/HotbarRowsVbox" unique_id=545852884]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="RowBtn1" type="Button" parent="HotbarRoot/HotbarRowsVbox/Row0" unique_id=1778269911]
+custom_minimum_size = Vector2(13, 38)
+layout_mode = 2
+text = "1"
+
+[node name="Button" type="Button" parent="HotbarRoot/HotbarRowsVbox/Row0" unique_id=217852394]
+visible = false
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+icon = ExtResource("2_atyv1")
+expand_icon = true
+
+[node name="Row1" type="HBoxContainer" parent="HotbarRoot/HotbarRowsVbox" unique_id=1939266968]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="RowBtn2" type="Button" parent="HotbarRoot/HotbarRowsVbox/Row1" unique_id=539810188]
+custom_minimum_size = Vector2(13, 38)
+layout_mode = 2
+text = "2"
+
+[node name="Row2" type="HBoxContainer" parent="HotbarRoot/HotbarRowsVbox" unique_id=1288303068]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="RowBtn3" type="Button" parent="HotbarRoot/HotbarRowsVbox/Row2" unique_id=610629627]
+custom_minimum_size = Vector2(13, 38)
+layout_mode = 2
+text = "3"
+
+[node name="MiningBarContainer" type="VBoxContainer" parent="." unique_id=48891720]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -206.0
+offset_top = -176.0
+offset_right = 206.0
+offset_bottom = -158.0
+
+[node name="MiningBar" type="ProgressBar" parent="MiningBarContainer" unique_id=759698755]
+layout_mode = 2
+max_value = 1.0
+
+[node name="NotificationContainer" type="VBoxContainer" parent="." unique_id=151577593]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -709.0
+offset_top = 70.0
+offset_right = -196.0
+offset_bottom = 500.0
+grow_horizontal = 0
+
+[node name="MinimapPanel" type="ColorRect" parent="." unique_id=462478278]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -186.0
+offset_top = 60.0
+offset_right = -10.0
+offset_bottom = 264.0
+color = Color(0.05, 0.07, 0.12, 0.85)
+
+[node name="MinimapLabel" type="Label" parent="." unique_id=1675442431]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -182.0
+offset_top = 64.0
+offset_right = -14.0
+offset_bottom = 80.0
+text = "MAP"
+
+[node name="MinimapViewportContainer" type="SubViewportContainer" parent="." unique_id=1624457204]
+custom_minimum_size = Vector2(160, 160)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -178.0
+offset_top = 82.0
+offset_right = -18.0
+offset_bottom = 262.0
+stretch = true
+
+[node name="MinimapViewport" type="SubViewport" parent="MinimapViewportContainer" unique_id=1304583619]
+handle_input_locally = false
+size = Vector2i(160, 180)
+render_target_update_mode = 4
+
+[node name="TileTooltip" type="Control" parent="." unique_id=2071800362]
+anchors_preset = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -138.0
+offset_right = -10.0
+offset_bottom = -56.0
+
+[node name="CraftQueuePanel" type="Control" parent="." unique_id=67503671]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -144.0
+offset_right = 238.0
+offset_bottom = -20.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="ProgressBar" type="ProgressBar" parent="CraftQueuePanel" unique_id=2091077986]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+show_percentage = false
+
+[node name="QueueRows" type="VBoxContainer" parent="CraftQueuePanel" unique_id=1995124171]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 3.0
+offset_bottom = -17.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="HotbarPickerPopup" type="Control" parent="." unique_id=1320803640]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -202.0
+offset_top = -672.0
+offset_right = 198.0
+offset_bottom = -352.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="StatusLabel" type="Label" parent="." unique_id=260610146]
+layout_mode = 0
+anchor_left = 0.2
+anchor_top = 1.0
+anchor_right = 0.8
+anchor_bottom = 1.0
+offset_top = -156.0
+offset_bottom = -136.0
+horizontal_alignment = 1

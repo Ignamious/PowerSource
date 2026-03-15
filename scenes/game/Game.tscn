@@ -8,8 +8,9 @@
 [ext_resource type="Script" uid="uid://d20q0ubp5q6r" path="res://scripts/systems/FogOfWar.gd" id="6_fog"]
 [ext_resource type="Script" uid="uid://dnyikmd36x6a3" path="res://scripts/systems/CraftingSystem.gd" id="7_crafting"]
 [ext_resource type="Script" uid="uid://l34ixnm64ls5" path="res://scripts/systems/BeltSystem.gd" id="8_belt"]
-[ext_resource type="Script" uid="uid://d4iejmk3xhbdq" path="res://scripts/ui/HUD.gd" id="9_hud"]
-[ext_resource type="Script" uid="uid://43rtwtex0hrj" path="res://scripts/ui/InventoryUI.gd" id="11_inventory"]
+[ext_resource type="Script" path="res://scripts/systems/TreeSystem.gd" id="15_tree"]
+[ext_resource type="PackedScene" uid="uid://bf8gssfq57f4n" path="res://scenes/ui/HUD.tscn" id="9_hud"]
+[ext_resource type="PackedScene" uid="uid://db2uqwxufcbug" path="res://scenes/ui/InventoryUI.tscn" id="11_inventory"]
 [ext_resource type="Script" uid="uid://d1a4yaslrnp2e" path="res://scripts/ui/ResearchTreeUI.gd" id="12_research_ui"]
 [ext_resource type="Script" uid="uid://btahr4718nca3" path="res://scripts/ui/PauseMenu.gd" id="13_pausemenu"]
 [ext_resource type="Script" uid="uid://bcd6b1n01ds5g" path="res://scripts/ui/WorldMap.gd" id="14_worldmap"]
@@ -53,27 +54,21 @@ script = ExtResource("7_crafting")
 [node name="BeltSystem" type="Node" parent="." unique_id=511515738]
 script = ExtResource("8_belt")
 
+[node name="TreeSystem" type="Node2D" parent="WorldRoot"]
+script = ExtResource("15_tree")
+
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=2143883584]
 layer = 5
 
-[node name="HUD" type="Control" parent="UILayer" unique_id=1569746645]
-clip_contents = true
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("9_hud")
+[node name="HUD" parent="UILayer" instance=ExtResource("9_hud")]
 
-[node name="InventoryUI" type="Control" parent="UILayer" unique_id=1774418803]
+[node name="InventoryUI" parent="UILayer" unique_id=1774418803 instance=ExtResource("11_inventory")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("11_inventory")
 
 [node name="ResearchTreeUI" type="Control" parent="UILayer" unique_id=1354920045]
 layout_mode = 3

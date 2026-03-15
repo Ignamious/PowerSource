@@ -39,7 +39,11 @@ extends Node2D
 
 ## How many seconds between simulation ticks
 ## (buildings produce/consume items and power this often)
-const TICK_RATE := .010  # 1 tick per second
+const TICK_RATE := 1.0 / 120.0  # 120 sim ticks per second for belts/power/buildings
+## Ticks per second (for hand-craft finish_tick = start_tick + craft_time * TICKS_PER_SECOND)
+const TICKS_PER_SECOND: int = 120
+## Hand-craft check interval (10/s) so progress bar updates smoothly
+const CRAFT_CHECK_INTERVAL := 0.1
 const AUTOSAVE_CHECK_INTERVAL := 30.0  # Check autosave every 30 seconds
 
 # ─────────────────────────────────────────────
@@ -56,6 +60,7 @@ const AUTOSAVE_CHECK_INTERVAL := 30.0  # Check autosave every 30 seconds
 @onready var fog_of_war = $FogOfWar
 @onready var crafting_system = $CraftingSystem
 @onready var belt_system = $BeltSystem
+@onready var tree_system: TreeSystem = $WorldRoot/TreeSystem
 @onready var ui_layer: CanvasLayer = $UILayer
 @onready var hud = $UILayer/HUD
 @onready var inventory_ui = $UILayer/InventoryUI
@@ -64,11 +69,12 @@ const AUTOSAVE_CHECK_INTERVAL := 30.0  # Check autosave every 30 seconds
 @onready var pause_menu: PauseMenu = $UILayer/PauseMenuUI
 @onready var world_map: WorldMap = $UILayer/WorldMapUI
 
-## CharacterUI is created programmatically (like BuildingUI)
+## CharacterUI is created programmatically
 var character_ui = null
 
-## BuildingUI is created programmatically (not a scene node)
+## BuildingUI is scene-instanced; added in _wire_ui if not in tree
 var building_ui: BuildingUI = null
+const BUILDING_UI_SCENE := preload("res://scenes/ui/BuildingUI.tscn")
 
 # ─────────────────────────────────────────────
 # STATE
@@ -77,11 +83,14 @@ var building_ui: BuildingUI = null
 ## Current game seed
 var _seed: String = ""
 
+## World generation config (moisture, resource_spacing, richness, preset)
+var _world_config: Dictionary = {}
+
 ## Whether this is a new game or a loaded save
 var _is_new_game: bool = true
 
-## Which save slot to use
-var _save_slot: int = 0
+## Save key for loaded game (e.g. "Auto_Save_3" or "MySave"); empty if new game.
+var _save_key: String = ""
 
 ## Total play time in this session (seconds)
 var _session_play_time: float = 0.0
@@ -91,6 +100,12 @@ var _total_play_time: float = 0.0
 
 ## Tick accumulator
 var _tick_timer: float = 0.0
+
+## Global sim tick counter (64-bit); hand-craft finish_tick = start_tick + craft_time * TICKS_PER_SECOND
+var _sim_tick_count: int = 0
+
+## Timer for 10/s hand-craft check
+var _craft_check_timer: float = 0.0
 
 ## Autosave timer
 var _autosave_timer: float = 0.0
@@ -106,6 +121,15 @@ var _game_time: float = 0.0
 
 ## Day length in real seconds
 const DAY_LENGTH := 600.0  # 10 minutes = 1 game day
+
+# ─────────────────────────────────────────────
+# SIMULATION THREADS
+# ─────────────────────────────────────────────
+
+var _power_thread: Thread = null
+var _belt_thread: Thread = null
+var _building_thread: Thread = null
+var _threads_running: bool = false
 
 # ─────────────────────────────────────────────
 # LIFECYCLE
@@ -124,28 +148,32 @@ func _ready() -> void:
 ## Called by Main.gd with parameters from the screen transition
 func setup(params: Dictionary) -> void:
 	_seed = params.get("seed", "DEFAULT")
+	_world_config = params.get("world_config", {})
 	_is_new_game = params.get("new_game", true)
-	_save_slot = params.get("save_slot", 0)
+	_save_key = params.get("save_key", "")
 	_is_multiplayer = params.get("is_multiplayer", false)
+	var pregenerated: Array = params.get("pregenerated_chunks", [])
 
 	if _is_new_game:
-		_start_new_game()
+		_start_new_game(pregenerated)
 	else:
-		_load_saved_game(_save_slot)
+		_load_saved_game(_save_key)
 
 func _process(delta: float) -> void:
 	if _paused:
 		return
 
-	# Advance game time
 	_game_time += delta
 	_session_play_time += delta
 
-	# Simulation ticks
-	_tick_timer += delta
-	if _tick_timer >= TICK_RATE:
-		_tick_timer -= TICK_RATE
-		_simulation_tick()
+	# Hand-crafting: 10/s check if current_tick >= finish_tick (tick-based)
+	_craft_check_timer += delta
+	if _craft_check_timer >= CRAFT_CHECK_INTERVAL:
+		_craft_check_timer -= CRAFT_CHECK_INTERVAL
+		if crafting_system:
+			crafting_system.process_crafting(_sim_tick_count, TICKS_PER_SECOND)
+	if crafting_system:
+		crafting_system.emit_craft_queue_ui(_sim_tick_count, TICKS_PER_SECOND)
 
 	# Autosave check
 	if Settings.gameplay_autosave_interval > 0:
@@ -154,34 +182,34 @@ func _process(delta: float) -> void:
 			_autosave_timer = 0.0
 			_check_autosave()
 
-	# Camera follows player
 	if player:
 		camera.position = player.position
+
+func _exit_tree() -> void:
+	_stop_sim_threads()
 
 # ─────────────────────────────────────────────
 # GAME INITIALIZATION
 # ─────────────────────────────────────────────
 
-func _start_new_game() -> void:
+func _start_new_game(pregenerated_chunks: Array = []) -> void:
 	print("Game: Starting new game with seed '%s'" % _seed)
 
-	# Initialize fog first so area_revealed from chunk_manager sees LIVE range
 	fog_of_war.initialize(Vector2i.ZERO)
+	chunk_manager.initialize(_seed, _world_config)
 
-	# Initialize world generation
-	chunk_manager.initialize(_seed)
+	# Inject pre-generated chunks from the loading screen
+	if not pregenerated_chunks.is_empty():
+		chunk_manager.inject_pregenerated(pregenerated_chunks)
 
-	# Place player at world origin
 	if player:
 		player.position = Vector2.ZERO
 		player.initialize_new()
 
-	# Initialize systems
 	power_system.initialize()
 	research_system.initialize_new()
 	crafting_system.initialize()
 	belt_system.initialize()
-	# Initial chunk load around origin
 	chunk_manager.on_player_moved(Vector2i.ZERO)
 
 	# Give player some starting items
@@ -193,22 +221,25 @@ func _start_new_game() -> void:
 	EventBus.game_started.emit(_seed, {})
 	EventBus.show_notification.emit("New world created! Seed: %s" % _seed, "info", 4.0)
 
-func _load_saved_game(slot: int) -> void:
-	print("Game: Loading save slot %d" % slot)
+func _load_saved_game(save_key: String) -> void:
+	_stop_sim_threads()
+	print("Game: Loading save '%s'" % save_key)
 
-	var save_data := SaveManager.load_game(slot)
+	var save_data := SaveManager.load_game(save_key)
 	if save_data.is_empty():
-		push_error("Game: Failed to load save slot %d, starting new game instead." % slot)
+		push_error("Game: Failed to load save '%s', starting new game instead." % save_key)
 		_seed = "DEFAULT"
 		_start_new_game()
 		return
 
 	_seed = save_data.get("seed", "DEFAULT")
+	_world_config = save_data.get("world_config", {})
 	_game_time = save_data.get("game_time", 0.0)
 	_total_play_time = save_data.get("play_time_seconds", 0.0)
+	_sim_tick_count = save_data.get("sim_tick_count", int(_game_time * float(TICKS_PER_SECOND)))
 
 	# Initialize world
-	chunk_manager.initialize(_seed)
+	chunk_manager.initialize(_seed, _world_config)
 	chunk_manager.deserialize_chunks(save_data.get("modified_chunks", []))
 
 	# Initialise fog before restore_revealed_set so area_revealed signals are received
@@ -224,6 +255,7 @@ func _load_saved_game(slot: int) -> void:
 	# Restore systems
 	research_system.from_save_data(save_data.get("research", {}))
 	power_system.from_save_data(save_data.get("power", {}))
+	crafting_system.initialize()
 
 	# Move to player's saved position
 	chunk_manager.on_player_moved(Vector2i(
@@ -239,7 +271,11 @@ func _load_saved_game(slot: int) -> void:
 	# Wire up UI references so they can talk to game systems
 	_wire_ui()
 
-	EventBus.game_loaded.emit(slot)
+	# Restore hand-craft queue after set_player so CraftingSystem can run
+	if crafting_system and crafting_system.has_method("from_save_data"):
+		crafting_system.from_save_data(save_data.get("craft_queue", []))
+
+	EventBus.game_loaded.emit(0)
 
 func _wire_ui() -> void:
 	## Connect UI panels to game systems so they can read/write game state.
@@ -254,16 +290,16 @@ func _wire_ui() -> void:
 	if crafting_system:
 		if crafting_system.has_method("set_player"):
 			crafting_system.set_player(player as Player)
-		if crafting_system.has_method("setresearch_system"):
-			crafting_system.setresearch_system(research_system)
+		if crafting_system.has_method("set_research_system"):
+			crafting_system.set_research_system(research_system)
 
 	## Give InventoryUI access to player and crafting system
 	if inventory_ui and inventory_ui.has_method("set_references"):
 		inventory_ui.set_references(player as Player, crafting_system)
 
 	## Give ResearchTreeUI access to research system
-	if research_tree_ui and research_tree_ui.has_method("setresearch_system"):
-		research_tree_ui.setresearch_system(research_system)
+	if research_tree_ui and research_tree_ui.has_method("set_research_system"):
+		research_tree_ui.set_research_system(research_system)
 
 	## Give HUD access to the game node for time display
 	if hud and hud.has_method("set_game_reference"):
@@ -281,15 +317,18 @@ func _wire_ui() -> void:
 	if world_map:
 		world_map.setup(self)
 
-	## Create BuildingUI and add it to the UI layer (done once)
+	## Create BuildingUI from scene and add to UI layer (done once)
 	if building_ui == null:
-		building_ui = BuildingUI.new()
+		building_ui = BUILDING_UI_SCENE.instantiate() as BuildingUI
 		ui_layer.add_child(building_ui)
 	building_ui.set_references(player as Player, chunk_manager)
 
 	## Wire belt system to chunk manager for inserter item movement
 	if belt_system and belt_system.has_method("set_chunk_manager"):
 		belt_system.set_chunk_manager(chunk_manager)
+
+	if tree_system:
+		tree_system.set_chunk_manager(chunk_manager)
 
 	## Create CharacterUI and add it to the UI layer (done once)
 	if character_ui == null:
@@ -303,6 +342,8 @@ func _wire_ui() -> void:
 	if not EventBus.is_connected("research_completed",
 			Callable(self, "_on_research_completed")):
 		EventBus.research_completed.connect(_on_research_completed)
+
+	_start_sim_threads()
 
 func _on_research_completed(research_id: String) -> void:
 	## Refresh research tree UI when research completes
@@ -326,25 +367,95 @@ func _give_starter_items() -> void:
 # SIMULATION TICK
 # ─────────────────────────────────────────────
 
-## The simulation tick runs once per second and updates all buildings.
-## This is separated from _process() for performance:
-## buildings don't need frame-rate-accurate simulation.
-func _simulation_tick() -> void:
-	## Calculate sun intensity for solar power (day/night cycle)
-	var day_fraction := fmod(_game_time, DAY_LENGTH) / DAY_LENGTH
-	var sun_intensity := _calculate_sun_intensity(day_fraction)
+## Start the three simulation threads (power, belt, building).
+## Each thread runs at TICK_RATE independently, sharing GameData.sim_mutex.
+func _start_sim_threads() -> void:
+	if _threads_running:
+		return
+	_threads_running = true
 
-	## Tick each system in order
-	power_system.tick(TICK_RATE, sun_intensity)
-	belt_system.tick(TICK_RATE)
+	_power_thread = Thread.new()
+	_power_thread.start(_power_thread_loop)
 
-	## Tick ALL generated chunks' buildings — even off-screen ones.
-	## Buildings should keep running regardless of render distance.
-	for chunk_pos in chunk_manager._chunks:
-		var chunk: Chunk = chunk_manager._chunks[chunk_pos]
-		if not chunk.is_generated:
+	_belt_thread = Thread.new()
+	_belt_thread.start(_belt_thread_loop)
+
+	_building_thread = Thread.new()
+	_building_thread.start(_building_thread_loop)
+
+	print("Game: Simulation threads started (power, belt, building @ %d Hz)." % TICKS_PER_SECOND)
+
+## Gracefully stop all simulation threads.
+func _stop_sim_threads() -> void:
+	if not _threads_running:
+		return
+	_threads_running = false
+	if _power_thread:
+		_power_thread.wait_to_finish()
+		_power_thread = null
+	if _belt_thread:
+		_belt_thread.wait_to_finish()
+		_belt_thread = null
+	if _building_thread:
+		_building_thread.wait_to_finish()
+		_building_thread = null
+	print("Game: Simulation threads stopped.")
+
+# ── Thread loops ──
+
+func _power_thread_loop() -> void:
+	var tick_us := int(TICK_RATE * 1_000_000.0)
+	while _threads_running:
+		if _paused:
+			OS.delay_usec(10_000)
 			continue
-		_tick_chunk_buildings(chunk, TICK_RATE)
+		var t0 := Time.get_ticks_usec()
+		GameData.sim_mutex.lock()
+		var day_frac := fmod(_game_time, DAY_LENGTH) / DAY_LENGTH
+		var sun := _calculate_sun_intensity(day_frac)
+		if power_system:
+			power_system.tick(TICK_RATE, sun)
+		GameData.sim_mutex.unlock()
+		var elapsed := int(Time.get_ticks_usec() - t0)
+		var sleep_us := tick_us - elapsed
+		if sleep_us > 100:
+			OS.delay_usec(sleep_us)
+
+func _belt_thread_loop() -> void:
+	var tick_us := int(TICK_RATE * 1_000_000.0)
+	while _threads_running:
+		if _paused:
+			OS.delay_usec(10_000)
+			continue
+		var t0 := Time.get_ticks_usec()
+		GameData.sim_mutex.lock()
+		if belt_system:
+			belt_system.tick(TICK_RATE)
+		GameData.sim_mutex.unlock()
+		var elapsed := int(Time.get_ticks_usec() - t0)
+		var sleep_us := tick_us - elapsed
+		if sleep_us > 100:
+			OS.delay_usec(sleep_us)
+
+func _building_thread_loop() -> void:
+	var tick_us := int(TICK_RATE * 1_000_000.0)
+	while _threads_running:
+		if _paused:
+			OS.delay_usec(10_000)
+			continue
+		var t0 := Time.get_ticks_usec()
+		GameData.sim_mutex.lock()
+		_sim_tick_count += 1
+		for chunk_pos in chunk_manager._chunks:
+			var chunk: Chunk = chunk_manager._chunks[chunk_pos]
+			if not chunk.is_generated:
+				continue
+			_tick_chunk_buildings(chunk, TICK_RATE)
+		GameData.sim_mutex.unlock()
+		var elapsed := int(Time.get_ticks_usec() - t0)
+		var sleep_us := tick_us - elapsed
+		if sleep_us > 100:
+			OS.delay_usec(sleep_us)
 
 ## Calculate solar power intensity based on time of day (0.0 - 1.0)
 func _calculate_sun_intensity(day_fraction: float) -> float:
@@ -373,9 +484,8 @@ func _tick_building(chunk: Chunk, bstate: Dictionary, delta: float) -> void:
 		return
 
 	# ── Power check ──────────────────────────────────────────────────────────
-	# Buildings with "cell_powered": true draw energy from charged power cells
-	# in their inventory_cell (separate from production inputs).
-	# Cells discharge into an internal battery at a capped rate.
+	# Buildings with "cell_powered": true draw energy from cells in their
+	# inventory_cells array. Each cell is a dict with current_energy/max_energy.
 	var power_req: float = bdef.get("power_req", 0.0)
 	if power_req > 0 and bdef.get("cell_powered", false):
 		# Charge battery from cells each tick
@@ -409,6 +519,38 @@ func _tick_building(chunk: Chunk, bstate: Dictionary, delta: float) -> void:
 	# Handle smelter buildings (stone or electric)
 	elif bdef.has("smelting_speed"):
 		_tick_smelter(chunk, bstate, bdef, delta)
+
+	# Handle assembler buildings (recipe-based crafting)
+	elif building_id in ["assembler_mk1", "assembler_mk2", "assembler_mk3"]:
+		_tick_assembler(chunk, bstate, bdef, delta)
+
+## Tick an assembler building. Advances craft_progress; when >= 1.0 consumes inputs and produces outputs via CraftingSystem.
+func _tick_assembler(_chunk: Chunk, bstate: Dictionary, bdef: Dictionary, delta: float) -> void:
+	var recipe_id: String = bstate.get("recipe_id", "")
+	if recipe_id.is_empty():
+		bstate["active"] = false
+		return
+	var recipe: Dictionary = GameData.get_recipe(recipe_id)
+	if recipe.is_empty():
+		bstate["active"] = false
+		return
+	if not crafting_system.can_building_run_recipe(bstate, recipe_id):
+		bstate["active"] = false
+		bstate["craft_progress"] = 0.0
+		return
+	var craft_time: float = float(recipe.get("time", 1.0))
+	var speed: float = float(bdef.get("craft_speed", 0.5))
+	var progress: float = bstate.get("craft_progress", 0.0) + delta * speed / craft_time
+	if progress < 1.0:
+		bstate["craft_progress"] = progress
+		return
+	# Complete one craft
+	if crafting_system.execute_building_recipe(bstate, recipe_id):
+		bstate["craft_progress"] = 0.0
+		bstate["active"] = true
+	else:
+		bstate["craft_progress"] = 0.0
+		bstate["active"] = false
 
 ## Tick a miner building.
 ## Uses a mine_progress accumulator (0.0–1.0) so fractional mining speeds
@@ -484,7 +626,7 @@ func _tick_radar(chunk: Chunk, bstate: Dictionary, bdef: Dictionary, delta: floa
 		var eff_range: int = _get_effective_radar_range(bdef, building_id)
 		covered = _radar_omni_chunks(wx, wy, eff_range)
 
-	EventBus.radar_coverage_updated.emit(covered)
+	EventBus.call_deferred("emit_signal", "radar_coverage_updated", covered)
 	chunk.is_dirty = true
 
 ## Get the effective RPM for a cone radar, applying completed research upgrades.
@@ -559,24 +701,12 @@ const CELL_DISCHARGE_RATES: Dictionary = {
 	"small_power_cell":  3000.0,
 	"medium_power_cell": 10000.0,
 }
-## Energy in fully charged cells (joules)
-const CELL_ENERGY_TABLE: Dictionary = {
-	"mini_power_cell":   50_000.0,
-	"small_power_cell":  200_000.0,
-	"medium_power_cell": 1_000_000.0,
-}
-
-## Charge the building's internal battery from cells in inventory_cell.
-## A cell is consumed incrementally at the cell's max discharge rate.
-## The empty shell is emitted to inventory_out once fully drained.
 ## ── Drone Transport ──────────────────────────────────────────────────────────
 
 ## Drone battery discharge / recharge rate during flight and docking (watts)
 const DRONE_DISCHARGE_W := 1000.0
-## Empty cell item IDs (priority order for pickup)
-const DRONE_EMPTY_CELLS: Array = ["mini_power_cell_empty", "small_power_cell_empty", "medium_power_cell_empty"]
-## Charged cell item IDs matching DRONE_EMPTY_CELLS
-const DRONE_CHARGED_CELLS: Array = ["mini_power_cell", "small_power_cell", "medium_power_cell"]
+## Power cell item IDs (priority order for pickup); cells are rechargeable batteries
+const DRONE_CELL_IDS: Array = ["mini_power_cell", "small_power_cell", "medium_power_cell"]
 
 ## Tick the drone transport system for a building with drone_count > 0.
 ## Called from _tick_building after _tick_charger so output cells are ready.
@@ -632,12 +762,12 @@ func _tick_drone(chunk: Chunk, bstate: Dictionary, bdef: Dictionary, delta: floa
 					var pwr_req: float = dest_bdef_chk.get("power_req", 1.0)
 					var bat_max: float = dest_bdef_chk.get("battery_capacity", pwr_req * 30.0)
 					var bat_now: float = dest_bs.get("cell_energy_stored", 0.0)
-					## Also check if there's an empty slot to receive a cell
+					## Also check if there's an empty or depleted slot to receive a cell
 					var dest_bdef2: Dictionary = dest_bdef_chk
 					var dest_slots_chk: Array = _get_cell_slots(dest_bs, dest_bdef2)
 					var has_empty_slot: bool = false
-					for _sc: String in dest_slots_chk:
-						if _sc == "":
+					for _sc in dest_slots_chk:
+						if _sc == null:
 							has_empty_slot = true
 							break
 					needs_delivery = has_empty_slot and (bat_max <= 0.0 or (bat_now / bat_max) < threshold)
@@ -656,11 +786,16 @@ func _tick_drone(chunk: Chunk, bstate: Dictionary, bdef: Dictionary, delta: floa
 		var out_slots: Array = _get_charger_out_slots(bstate, bdef)
 		var picked: bool = false
 		for _oi: int in out_slots.size():
-			var cid: String = out_slots[_oi]
-			if cid != "" and cid in DRONE_CHARGED_CELLS:
-				out_slots[_oi] = ""
+			var cid = out_slots[_oi]
+			var cell_id: String = ""
+			if cid is Dictionary:
+				cell_id = cid.get("item_id", "")
+			elif cid is String:
+				cell_id = cid
+			if not cell_id.is_empty() and cell_id in DRONE_CELL_IDS:
+				out_slots[_oi] = "" if cid is String else null
 				bstate["inventory_out_cells"] = out_slots
-				drone_holding  = cid
+				drone_holding  = cell_id
 				drone_going    = true
 				drone_progress = 0.0
 				picked = true
@@ -694,30 +829,28 @@ func _tick_drone(chunk: Chunk, bstate: Dictionary, bdef: Dictionary, delta: floa
 			if local_pos.x >= 0:
 				var dest_bstate: Dictionary = dest_chunk.get_building_at(local_pos.x, local_pos.y)
 				if not dest_bstate.is_empty():
-					## Deposit charged cell into first empty slot of destination inventory_cells
+					## Deposit charged cell into first empty (null) slot of destination inventory_cells
 					var dest_bdef: Dictionary = GameData.get_building(dest_bstate.get("building_id", ""))
 					var dest_slots: Array = _get_cell_slots(dest_bstate, dest_bdef)
 					var deposited_cell: bool = false
 					for _si: int in dest_slots.size():
-						if dest_slots[_si] == "":
-							dest_slots[_si] = drone_holding
+						if dest_slots[_si] == null:
+							var idef: Dictionary = GameData.get_item(drone_holding)
+							var cap: float = idef.get("cell_capacity", 50000.0)
+							dest_slots[_si] = {"item_id": drone_holding, "current_energy": cap, "max_energy": cap}
 							dest_bstate["inventory_cells"] = dest_slots
 							deposited_cell = true
 							break
 					if deposited_cell:
 						drone_holding = ""
-					## Pick up an empty cell from destination inventory_cells (fully drained = "")
-					## or from destination inventory_out (legacy path)
+					## Pick up a depleted cell (current_energy <= 0) from destination
 					if drone_holding == "":
-						## Check inventory_cells for a slot that was just emptied (shouldn't be, but check inv_out)
-						var dest_out2: Dictionary = dest_bstate.get("inventory_out", {})
-						for eid: String in DRONE_EMPTY_CELLS:
-							if (dest_out2.get(eid, 0) as int) > 0:
-								dest_out2[eid] = (dest_out2[eid] as int) - 1
-								if (dest_out2[eid] as int) <= 0:
-									dest_out2.erase(eid)
-								dest_bstate["inventory_out"] = dest_out2
-								drone_holding = eid
+						for _si2: int in dest_slots.size():
+							var sc = dest_slots[_si2]
+							if sc is Dictionary and sc.get("current_energy", 0.0) <= 0.0:
+								drone_holding = sc.get("item_id", "")
+								dest_slots[_si2] = null
+								dest_bstate["inventory_cells"] = dest_slots
 								break
 					dest_chunk.is_dirty = true
 		drone_going = false
@@ -744,35 +877,67 @@ func _tick_drone(chunk: Chunk, bstate: Dictionary, bdef: Dictionary, delta: floa
 	bstate["drone_battery"]  = drone_battery
 	chunk.is_dirty = true
 
-## Returns the inventory_cells array for a cell-powered building,
-## initializing it with empty strings if not already set.
+## Returns the inventory_cells array for a cell-powered building.
+## Each element is null (empty slot) or {"item_id":String, "current_energy":float, "max_energy":float}.
+## Uses cell_slots from building def; falls back to input_slots for backward compat.
 func _get_cell_slots(bstate: Dictionary, bdef: Dictionary) -> Array:
-	var n: int = max(1, bdef.get("input_slots", 1))
+	var n: int = max(1, bdef.get("cell_slots", bdef.get("input_slots", 1)))
 	if not bstate.has("inventory_cells") or not (bstate["inventory_cells"] is Array):
 		bstate["inventory_cells"] = []
 	var slots: Array = bstate["inventory_cells"]
+	for i in slots.size():
+		if slots[i] is String:
+			var cell_id: String = slots[i]
+			if cell_id.is_empty():
+				slots[i] = null
+			else:
+				var idef: Dictionary = GameData.get_item(cell_id)
+				var cap: float = idef.get("cell_capacity", 50000.0)
+				slots[i] = {"item_id": cell_id, "current_energy": cap, "max_energy": cap}
 	while slots.size() < n:
-		slots.append("")
+		slots.append(null)
 	return slots
 
 ## Returns the inventory_in_cells array for a charger building.
+## Each element is null or {"item_id":String, "current_energy":float, "max_energy":float}.
 func _get_charger_in_slots(bstate: Dictionary, bdef: Dictionary) -> Array:
 	var n: int = max(1, bdef.get("input_slots", 1))
 	if not bstate.has("inventory_in_cells") or not (bstate["inventory_in_cells"] is Array):
 		bstate["inventory_in_cells"] = []
 	var slots: Array = bstate["inventory_in_cells"]
+	for i in slots.size():
+		if slots[i] is String:
+			var cell_id: String = slots[i]
+			if cell_id.is_empty():
+				slots[i] = null
+			else:
+				var idef: Dictionary = GameData.get_item(cell_id)
+				var cap: float = idef.get("cell_capacity", 50000.0)
+				var is_charged: bool = idef.get("is_power_cell", false)
+				var cur: float = cap if is_charged else 0.0
+				slots[i] = {"item_id": cell_id, "current_energy": cur, "max_energy": cap}
 	while slots.size() < n:
-		slots.append("")
+		slots.append(null)
 	return slots
 
 ## Returns the inventory_out_cells array for a charger building.
+## Each element is null or {"item_id":String, "current_energy":float, "max_energy":float}.
 func _get_charger_out_slots(bstate: Dictionary, bdef: Dictionary) -> Array:
 	var n: int = max(1, bdef.get("output_slots", 1))
 	if not bstate.has("inventory_out_cells") or not (bstate["inventory_out_cells"] is Array):
 		bstate["inventory_out_cells"] = []
 	var slots: Array = bstate["inventory_out_cells"]
+	for i in slots.size():
+		if slots[i] is String:
+			var cell_id: String = slots[i]
+			if cell_id.is_empty():
+				slots[i] = null
+			else:
+				var idef: Dictionary = GameData.get_item(cell_id)
+				var cap: float = idef.get("cell_capacity", 50000.0)
+				slots[i] = {"item_id": cell_id, "current_energy": cap, "max_energy": cap}
 	while slots.size() < n:
-		slots.append("")
+		slots.append(null)
 	return slots
 
 func _charge_battery_from_cells(bstate: Dictionary, bdef: Dictionary, delta: float) -> void:
@@ -780,109 +945,48 @@ func _charge_battery_from_cells(bstate: Dictionary, bdef: Dictionary, delta: flo
 	var battery_max: float = bdef.get("battery_capacity", power_req * 30.0)
 	var battery: float = bstate.get("cell_energy_stored", 0.0)
 	if battery >= battery_max:
-		return  ## Battery full
+		return
 
 	var slots: Array = _get_cell_slots(bstate, bdef)
+	var any_drained := false
 
-	## Resume draining the cell in the tracked slot
-	var partial_slot: int = bstate.get("cell_partial_slot", -1)
-	var partial_energy: float = bstate.get("cell_partial_energy", 0.0)
-	var partial_id: String = ""
-
-	if partial_slot >= 0 and partial_slot < slots.size() and partial_energy > 0.0:
-		partial_id = slots[partial_slot]
-		if partial_id.is_empty() or not CELL_ENERGY_TABLE.has(partial_id):
-			partial_slot = -1
-			partial_energy = 0.0
-			partial_id = ""
-
-	## Find the next slot with a charged cell if none active
-	if partial_id.is_empty():
-		for i: int in slots.size():
-			var cid: String = slots[i]
-			if not cid.is_empty() and CELL_ENERGY_TABLE.has(cid):
-				partial_slot = i
-				partial_id = cid
-				partial_energy = CELL_ENERGY_TABLE[cid]
-				break
-
-	if partial_id.is_empty():
-		bstate["cell_partial_slot"] = -1
-		bstate["cell_partial_energy"] = 0.0
-		return  ## No cells available
-
-	## Discharge at capped rate, limited by remaining battery space
-	var discharge_rate: float = CELL_DISCHARGE_RATES.get(partial_id, 1000.0)
-	var max_transfer: float = minf(discharge_rate * delta, battery_max - battery)
-	var actual_transfer: float = minf(max_transfer, partial_energy)
-	battery += actual_transfer
-	partial_energy -= actual_transfer
-
-	if partial_energy <= 0.0:
-		## Cell fully drained → clear the slot, emit empty cell to inventory_out
-		slots[partial_slot] = ""
-		bstate["inventory_cells"] = slots
-		var empty_id: String = partial_id + "_empty"
-		var inv_out: Dictionary = bstate.get("inventory_out", {})
-		inv_out[empty_id] = (inv_out.get(empty_id, 0) as int) + 1
-		bstate["inventory_out"] = inv_out
-		partial_slot = -1
-		partial_energy = 0.0
+	for i: int in slots.size():
+		if battery >= battery_max:
+			break
+		var cell = slots[i]
+		if cell == null or not (cell is Dictionary):
+			continue
+		var energy: float = cell.get("current_energy", 0.0)
+		if energy <= 0.0:
+			continue
+		var cell_id: String = cell.get("item_id", "")
+		var discharge_rate: float = CELL_DISCHARGE_RATES.get(cell_id, 1000.0)
+		var max_transfer: float = minf(discharge_rate * delta, battery_max - battery)
+		var actual: float = minf(max_transfer, energy)
+		battery += actual
+		cell["current_energy"] = energy - actual
+		any_drained = true
 
 	bstate["cell_energy_stored"] = battery
-	bstate["cell_partial_slot"] = partial_slot
-	bstate["cell_partial_energy"] = partial_energy
+	if any_drained:
+		bstate["inventory_cells"] = slots
 
 ## Tick a cell charger building (wind_generator, solar_charger, tidal_generator, etc.)
-## Takes empty cells from inventory_in, accumulates charge, and moves charged cells to inventory_out.
+## Recharges cells in input slots by increasing current_energy. When full, moves to output.
 func _tick_charger(chunk: Chunk, bstate: Dictionary, bdef: Dictionary, delta: float) -> void:
-	var charge_rate: float = bdef.get("charge_rate", 1000.0)  # W = J/s
-	var energy: float = charge_rate * delta
-
-	## Map empty cell ID → [charged ID, capacity in joules]
-	const CELL_TABLE: Dictionary = {
-		"mini_power_cell_empty":   ["mini_power_cell",   50_000.0],
-		"small_power_cell_empty":  ["small_power_cell",  200_000.0],
-		"medium_power_cell_empty": ["medium_power_cell", 1_000_000.0],
-	}
+	var charge_rate: float = bdef.get("charge_rate", 1000.0)
+	var energy_budget: float = charge_rate * delta
 
 	var in_slots: Array  = _get_charger_in_slots(bstate, bdef)
 	var out_slots: Array = _get_charger_out_slots(bstate, bdef)
 
-	## Migrate legacy inventory_in/inventory_out dicts into slot arrays (backward compat)
-	var legacy_in: Dictionary = bstate.get("inventory_in", {})
-	if not legacy_in.is_empty():
-		for eid: String in legacy_in:
-			var cnt: int = legacy_in[eid] as int
-			for _j: int in cnt:
-				for k: int in in_slots.size():
-					if in_slots[k] == "":
-						in_slots[k] = eid
-						break
-		bstate.erase("inventory_in")
-		bstate["inventory_in_cells"] = in_slots
-	var legacy_out: Dictionary = bstate.get("inventory_out", {})
-	if not legacy_out.is_empty() and bdef.get("is_charger", false):
-		for cid: String in legacy_out:
-			var cnt: int = legacy_out[cid] as int
-			for _j: int in cnt:
-				for k: int in out_slots.size():
-					if out_slots[k] == "":
-						out_slots[k] = cid
-						break
-		bstate.erase("inventory_out")
-		bstate["inventory_out_cells"] = out_slots
-
-	## Find the first slot with an empty cell to charge
 	var charge_slot: int = bstate.get("charge_slot", -1)
-	var prog: float = bstate.get("charge_progress", 0.0)
 
-	## Validate current charge slot is still occupied
-	if charge_slot < 0 or charge_slot >= in_slots.size() or in_slots[charge_slot] == "":
+	if charge_slot < 0 or charge_slot >= in_slots.size() or in_slots[charge_slot] == null:
 		charge_slot = -1
-		prog = 0.0
 		for i: int in in_slots.size():
-			if in_slots[i] != "" and CELL_TABLE.has(in_slots[i]):
+			var cell = in_slots[i]
+			if cell is Dictionary and cell.get("current_energy", 0.0) < cell.get("max_energy", 1.0):
 				charge_slot = i
 				break
 
@@ -894,31 +998,30 @@ func _tick_charger(chunk: Chunk, bstate: Dictionary, bdef: Dictionary, delta: fl
 		chunk.is_dirty = true
 		return
 
-	var empty_id: String = in_slots[charge_slot]
-	var charged_id: String = CELL_TABLE[empty_id][0]
-	var capacity: float    = CELL_TABLE[empty_id][1]
+	var cell: Dictionary = in_slots[charge_slot]
+	var cur: float = cell.get("current_energy", 0.0)
+	var cap: float = cell.get("max_energy", 50000.0)
+	var needed: float = cap - cur
+	var transfer: float = minf(energy_budget, needed)
+	cur += transfer
+	cell["current_energy"] = cur
+	bstate["charge_progress"] = cur
 
-	prog += energy
-	if prog >= capacity:
-		## Cell fully charged — find empty output slot for it
-		prog -= capacity
+	if cur >= cap:
 		var placed: bool = false
 		for i: int in out_slots.size():
-			if out_slots[i] == "":
-				out_slots[i] = charged_id
+			if out_slots[i] == null:
+				out_slots[i] = cell
 				placed = true
 				break
 		if placed:
-			## Clear input slot, reset charge slot
-			in_slots[charge_slot] = ""
+			in_slots[charge_slot] = null
 			charge_slot = -1
-			prog = 0.0
+			bstate["charge_progress"] = 0.0
 		else:
-			## Output full — stall (don't clear input, don't advance)
-			prog = capacity  ## Cap at capacity so we try again next tick
+			cell["current_energy"] = cap
 
 	bstate["charge_slot"] = charge_slot
-	bstate["charge_progress"] = prog
 	bstate["inventory_in_cells"] = in_slots
 	bstate["inventory_out_cells"] = out_slots
 	chunk.is_dirty = true
@@ -1014,37 +1117,51 @@ func _check_autosave() -> void:
 	if Settings.gameplay_autosave_interval <= 0:
 		return
 	if _session_play_time >= Settings.gameplay_autosave_interval:
-		save_game()
+		save_autosave()
 		_session_play_time = 0.0
 
-func save_game(slot: int = -1) -> void:
-	if slot < 0:
-		slot = _save_slot
-
-	var save_data: Dictionary = {
+func _get_save_data() -> Dictionary:
+	GameData.sim_mutex.lock()
+	var data := {
 		"seed": _seed,
+		"world_config": _world_config,
 		"game_time": _game_time,
 		"play_time_seconds": _total_play_time + _session_play_time,
+		"sim_tick_count": _sim_tick_count,
 		"player": player.to_save_data() if player and player.has_method("to_save_data") else {},
 		"research": research_system.to_save_data() if research_system else {},
 		"power": power_system.to_save_data() if power_system else {},
+		"craft_queue": crafting_system.to_save_data() if crafting_system else [],
 		"modified_chunks": chunk_manager.serialize_modified_chunks(),
 		"revealed_chunks": chunk_manager.get_revealed_set(),
 		"fog_vis": fog_of_war.get_vis_state_data() if fog_of_war else [],
 	}
+	GameData.sim_mutex.unlock()
+	return data
 
-	SaveManager.save_game(slot, save_data)
-	EventBus.show_notification.emit("Game saved!", "success", 2.0)
+## Autosave to next of 5 rotating slots. Used by timer and return-to-menu.
+func save_autosave() -> void:
+	var save_data: Dictionary = _get_save_data()
+	if SaveManager.save_autosave(save_data):
+		EventBus.show_notification.emit("Game saved (autosave)!", "success", 2.0)
+
+## Manual save with user-chosen name. Call from pause menu Save dialog.
+func save_manual(save_name: String) -> void:
+	var save_data: Dictionary = _get_save_data()
+	if SaveManager.save_manual(save_name, save_data):
+		_save_key = SaveManager.current_save_key
+		EventBus.show_notification.emit("Game saved!", "success", 2.0)
 
 # ─────────────────────────────────────────────
 # SIGNAL HANDLERS
 # ─────────────────────────────────────────────
 
 func _on_building_placed(building_id: String, tile_pos: Vector2i) -> void:
-	# Register building with power system if it has power connections
+	GameData.sim_mutex.lock()
 	var bdef := GameData.get_building(building_id)
 	if not bdef.is_empty():
 		power_system.register_building(building_id, tile_pos, bdef)
+	GameData.sim_mutex.unlock()
 
 func _on_player_moved(new_tile_pos: Vector2i) -> void:
 	chunk_manager.on_player_moved(new_tile_pos)
@@ -1053,25 +1170,24 @@ func _on_pause_changed(is_paused: bool) -> void:
 	_paused = is_paused
 
 func _on_return_to_menu() -> void:
-	# Auto-save before leaving
-	save_game()
+	_stop_sim_threads()
 
 func _on_deconstruct_building(tile_pos: Vector2i) -> void:
-	## Player held RMB on a building long enough — remove it and refund the item.
+	GameData.sim_mutex.lock()
 	var bid: String = chunk_manager.remove_building_at_world(tile_pos)
+	GameData.sim_mutex.unlock()
 	if bid.is_empty():
 		return
 
-	## Give the building item back to the player
 	if player and player.has_method("add_to_inventory"):
 		player.add_to_inventory(bid, 1)
 
-	## Close building UI if it was open for this building
 	EventBus.close_building_ui.emit()
 
-	## Unregister from power system
+	GameData.sim_mutex.lock()
 	if power_system and power_system.has_method("unregister_building"):
 		power_system.unregister_building(tile_pos)
+	GameData.sim_mutex.unlock()
 
 	var bdef: Dictionary = GameData.get_building(bid)
 	EventBus.building_removed.emit(bid, tile_pos)
@@ -1117,16 +1233,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Quick save
 	if event is InputEventKey and event.pressed:
 		if event.ctrl_pressed and event.keycode == KEY_S:
-			save_game()
+			save_autosave()
 		elif event.keycode == KEY_X and not event.ctrl_pressed and not event.alt_pressed:
-			var _scroll: int = player.hotbar_row_scroll
-			var _active: int = player.hotbar_active_row
-			var _vis: int = clampi(_active - _scroll, 0, 2)
-			if event.shift_pressed:
-				_vis = (_vis + 1) % 3
-			else:
-				_vis = (_vis + 2) % 3
-			player.set_hotbar_active_row(_scroll + _vis)
+			player.scroll_hotbar_rows(1 if event.shift_pressed else -1)
 			get_viewport().set_input_as_handled()
 
 func _toggle_pause() -> void:
@@ -1146,9 +1255,11 @@ func close_pause_menu() -> void:
 		EventBus.game_paused.emit(false)
 	pause_menu.hide_menu()
 
-## Reload from the current save slot. Called by PauseMenu's Load button.
+## Reload from the current save. Called by PauseMenu's Load button.
 func reload_current_save() -> void:
-	_load_saved_game(_save_slot)
+	if _save_key.is_empty():
+		return
+	_load_saved_game(_save_key)
 
 # ─────────────────────────────────────────────
 # GETTERS

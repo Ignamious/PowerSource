@@ -1,0 +1,98 @@
+{
+  "DEEP_WATER": {
+    "id": 0,
+    "name": "Deep Water",
+    "walkable": false,
+    "speed_modifier": 0.0,
+    "color": [0.05, 0.15, 0.35],
+    "category": "water"
+  },
+  "SHALLOW_WATER": {
+    "id": 1,
+    "name": "Shallow Water",
+    "walkable": false,
+    "speed_modifier": 0.0,
+    "color": [0.15, 0.38, 0.65],
+    "category": "water"
+  },
+  "SHORELINE": {
+    "id": 2,
+    "name": "Shoreline",
+    "walkable": true,
+    "speed_modifier": -0.05,
+    "color": [0.55, 0.50, 0.38],
+    "category": "transition"
+  },
+  "BEACH": {
+    "id": 3,
+    "name": "Beach",
+    "walkable": true,
+    "speed_modifier": -0.20,
+    "color": [0.90, 0.85, 0.65],
+    "category": "sand"
+  },
+  "SAND": {
+    "id": 4,
+    "name": "Sand",
+    "walkable": true,
+    "speed_modifier": -0.20,
+    "color": [0.78, 0.72, 0.52],
+    "category": "sand"
+  },
+  "DESERT": {
+    "id": 5,
+    "name": "Desert",
+    "walkable": true,
+    "speed_modifier": -0.05,
+    "color": [0.85, 0.75, 0.45],
+    "category": "dry"
+  },
+  "DIRT": {
+    "id": 6,
+    "name": "Dirt",
+    "walkable": true,
+    "speed_modifier": 0.0,
+    "color": [0.48, 0.35, 0.20],
+    "category": "land"
+  },
+  "GRASS": {
+    "id": 7,
+    "name": "Grass",
+    "walkable": true,
+    "speed_modifier": 0.0,
+    "color": [0.24, 0.48, 0.22],
+    "category": "land"
+  },
+  "SWAMP": {
+    "id": 8,
+    "name": "Swamp",
+    "walkable": true,
+    "speed_modifier": -0.50,
+    "color": [0.22, 0.32, 0.18],
+    "category": "wet"
+  },
+  "BARREN_PLAINS": {
+    "id": 9,
+    "name": "Barren Plains",
+    "walkable": true,
+    "speed_modifier": 0.0,
+    "color": [0.62, 0.58, 0.42],
+    "category": "plains"
+  },
+  "VERDANT_PLAINS": {
+    "id": 10,
+    "name": "Verdant Plains",
+    "walkable": true,
+    "speed_modifier": -0.05,
+    "color": [0.45, 0.60, 0.30],
+    "category": "plains"
+  },
+  "LUSH_PLAINS": {
+    "id": 11,
+    "name": "Lush Plains",
+    "walkable": true,
+    "speed_modifier": -0.10,
+    "color": [0.30, 0.55, 0.20],
+    "category": "plains"
+  }
+}

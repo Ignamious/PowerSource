@@ -17,7 +17,7 @@ class_name GridUtils
 extends Object  # Not a Node - just a static utility class
 
 # Constants
-const TILE_SIZE := 64
+const TILE_SIZE := 32
 const CHUNK_SIZE := 32
 
 ## Convert pixel position to tile coordinates

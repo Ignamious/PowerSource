@@ -179,10 +179,13 @@ class _AssemblerDrawNode extends Node2D:
 			## ── Output item preview (center circle) ──
 			var recipe: Dictionary = GameData.get_recipe(assembler._current_recipe)
 			if not recipe.is_empty():
-				var outputs: Array = recipe.get("output", [])
-				if not outputs.is_empty():
-					var out_item: Dictionary = outputs[0]
-					var item_def: Dictionary = GameData.get_item(out_item.get("item", ""))
+				var outputs: Dictionary = recipe.get("outputs", {})
+				var out_keys: Array = outputs.keys()
+				if not out_keys.is_empty():
+					var first_out_id: String = out_keys[0]
+					var item_def: Dictionary = GameData.get_item(first_out_id)
+					if item_def.is_empty():
+						item_def = GameData.get_building(first_out_id)
 					if not item_def.is_empty():
 						var item_color: Color = item_def.get("color", Color(0.5, 0.5, 0.5))
 						draw_circle(Vector2(cx, cy), 8, item_color)

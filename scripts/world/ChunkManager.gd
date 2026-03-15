@@ -59,7 +59,7 @@ const CACHE_RADIUS := 8
 const MAX_GEN_TASKS := 4
 
 ## Tile size in world-space pixels
-const TILE_SIZE := 64
+const TILE_SIZE := 32
 
 # ─────────────────────────────────────────────
 # STATE
@@ -111,10 +111,10 @@ func _ready() -> void:
 	_chunk_container.z_index = 0
 	add_child(_chunk_container)
 
-func initialize(seed: String) -> void:
+func initialize(seed: String, config: Dictionary = {}) -> void:
 	_seed = seed
 	_world_generator = WorldGenerator.new()
-	_world_generator.initialize(seed)
+	_world_generator.initialize(seed, config)
 
 	# Reveal a 5×5 chunk area around the origin so the player can see the
 	# starting resource patches immediately on spawn (±2 chunks = ±64 tiles).
@@ -127,6 +127,21 @@ func initialize(seed: String) -> void:
 	_update_needed = true
 
 	print("ChunkManager: Initialized with seed '%s'" % seed)
+
+## Inject pre-generated chunk data from the loading screen.
+## Each entry in the array is a Dictionary returned by WorldGenerator.generate_chunk().
+func inject_pregenerated(chunks_data: Array) -> void:
+	for gen_data in chunks_data:
+		var cx: int = gen_data.get("chunk_x", 0)
+		var cy: int = gen_data.get("chunk_y", 0)
+		var pos := Vector2i(cx, cy)
+		if _chunks.has(pos):
+			continue
+		var chunk := Chunk.new(cx, cy)
+		chunk.apply_generation_data(gen_data)
+		_chunks[pos] = chunk
+	print("ChunkManager: Injected %d pre-generated chunks" % chunks_data.size())
+	_update_needed = true
 
 # ─────────────────────────────────────────────
 # PER-FRAME UPDATE
@@ -558,50 +573,44 @@ class _ChunkRenderer extends Node2D:
 	## Reference to the chunk data
 	var chunk_ref: Chunk = null
 	## Size of each tile in pixels
-	var tile_size: int = 64
+	var tile_size: int = 32
 
 	## The baked texture (rebuilt by bake_texture())
 	var _texture: ImageTexture = null
 
-	## Color palette for terrain (matches WorldGenerator.PREVIEW_COLORS)
-	const TILE_COLORS := {
-		0: Color(0.05, 0.15, 0.35),  # DEEP_WATER
-		1: Color(0.15, 0.38, 0.65),  # SHALLOW_WATER
-		2: Color(0.78, 0.72, 0.52),  # SAND
-		3: Color(0.24, 0.48, 0.22),  # GRASS
-		4: Color(0.12, 0.32, 0.10),  # FOREST
-		5: Color(0.48, 0.35, 0.20),  # DIRT
-		6: Color(0.48, 0.48, 0.46),  # STONE
-		7: Color(0.72, 0.72, 0.70),  # MOUNTAIN
-	}
+	## Color cache populated from GameData.BIOMES at first bake
+	var _color_cache: Dictionary = {}
+
+	func _get_tile_color(biome_id: int) -> Color:
+		if _color_cache.has(biome_id):
+			return _color_cache[biome_id]
+		var c := GameData.get_biome_color(biome_id)
+		_color_cache[biome_id] = c
+		return c
 
 	## Resource overlay colors (drawn on top of terrain)
 	const RESOURCE_COLORS := {
-		1: Color(0.75, 0.40, 0.15),  # IRON_ORE
-		2: Color(0.88, 0.55, 0.18),  # COPPER_ORE
-		3: Color(0.12, 0.10, 0.08),  # COAL
-		4: Color(0.80, 0.80, 0.88),  # SILVER_ORE
-		5: Color(0.98, 0.85, 0.05),  # GOLD_ORE
-		6: Color(0.08, 0.05, 0.08),  # OIL
-		9: Color(0.60, 0.58, 0.55),  # STONE_DEPOSIT
-		10: Color(0.88, 0.82, 0.60), # SAND_DEPOSIT
+		1: Color(0.75, 0.40, 0.15),   # IRON_ORE
+		2: Color(0.88, 0.55, 0.18),   # COPPER_ORE
+		3: Color(0.12, 0.10, 0.08),   # COAL
+		4: Color(0.80, 0.80, 0.88),   # SILVER_ORE
+		5: Color(0.98, 0.85, 0.05),   # GOLD_ORE
+		6: Color(0.08, 0.05, 0.08),   # OIL
+		9: Color(0.60, 0.58, 0.55),   # STONE_DEPOSIT
+		10: Color(0.88, 0.82, 0.60),  # SAND_DEPOSIT
+		11: Color(0.40, 0.65, 0.40),  # THORIUM
+		12: Color(0.25, 0.90, 0.25),  # URANIUM
 	}
 
-	## Build (or rebuild) the 32×32 ImageTexture from current chunk data.
-	## One pixel per tile; resources override terrain color.
 	func bake_texture() -> void:
 		if chunk_ref == null or not chunk_ref.is_generated:
 			return
 
-		# Guard: data arrays must be full-size before we iterate all 1024 tiles.
-		# Corrupted saves (from the old to_int32_array() bug) would have only 256
-		# elements and cause an "out of bounds" crash at index 256 (ly=8, lx=0).
 		if chunk_ref.tile_data.size() < Chunk.TILE_COUNT \
 				or chunk_ref.resource_data.size() < Chunk.TILE_COUNT:
-			push_error("_ChunkRenderer: chunk (%d,%d) data arrays are too small "
-					% [chunk_ref.chunk_x, chunk_ref.chunk_y]
-					+ "(%d/%d elements). Skipping render — delete old save files."
-					% [chunk_ref.tile_data.size(), chunk_ref.resource_data.size()])
+			push_error("_ChunkRenderer: chunk (%d,%d) data arrays too small (%d/%d). Delete old saves."
+					% [chunk_ref.chunk_x, chunk_ref.chunk_y,
+					   chunk_ref.tile_data.size(), chunk_ref.resource_data.size()])
 			return
 
 		var img := Image.create(Chunk.SIZE, Chunk.SIZE, false, Image.FORMAT_RGB8)
@@ -613,12 +622,10 @@ class _ChunkRenderer extends Node2D:
 				var color: Color
 
 				if resource_type > 0 and RESOURCE_COLORS.has(resource_type):
-					# Resource tiles: show resource color
 					color = RESOURCE_COLORS[resource_type]
 				else:
-					# Bare terrain
 					var tile_type: int = chunk_ref.tile_data[idx]
-					color = TILE_COLORS.get(tile_type, Color.MAGENTA)
+					color = _get_tile_color(tile_type)
 
 				img.set_pixel(lx, ly, color)
 

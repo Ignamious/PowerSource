@@ -24,17 +24,23 @@ extends Node
 # ENUMS  (kept in GDScript – used throughout the codebase)
 # ─────────────────────────────────────────────
 
-## Tile terrain types - matches WorldGenerator.TileType
-enum TileType {
-	DEEP_WATER    = 0,
-	SHALLOW_WATER = 1,
-	SAND          = 2,
-	GRASS         = 3,
-	FOREST        = 4,
-	DIRT          = 5,
-	STONE         = 6,
-	MOUNTAIN      = 7,
+## Biome terrain types — used by WorldGenerator and Chunk.tile_data.
+## Legacy TileType alias kept for backwards compat during migration.
+enum BiomeType {
+	DEEP_WATER     = 0,
+	SHALLOW_WATER  = 1,
+	SHORELINE      = 2,
+	BEACH          = 3,
+	SAND           = 4,
+	DESERT         = 5,
+	DIRT           = 6,
+	GRASS          = 7,
+	SWAMP          = 8,
+	BARREN_PLAINS  = 9,
+	VERDANT_PLAINS = 10,
+	LUSH_PLAINS    = 11,
 }
+const TileType = BiomeType
 
 ## Resource deposit types embedded in terrain
 enum ResourceType {
@@ -49,6 +55,8 @@ enum ResourceType {
 	WATER_SOURCE  = 8,
 	STONE_DEPOSIT = 9,
 	SAND_DEPOSIT  = 10,
+	THORIUM       = 11,
+	URANIUM       = 12,
 }
 
 ## Item categories
@@ -139,14 +147,18 @@ const _RESOURCE_TYPE_MAP: Dictionary = {
 }
 
 const _TILE_TYPE_MAP: Dictionary = {
-	"DEEP_WATER":    TileType.DEEP_WATER,
-	"SHALLOW_WATER": TileType.SHALLOW_WATER,
-	"SAND":          TileType.SAND,
-	"GRASS":         TileType.GRASS,
-	"FOREST":        TileType.FOREST,
-	"DIRT":          TileType.DIRT,
-	"STONE":         TileType.STONE,
-	"MOUNTAIN":      TileType.MOUNTAIN,
+	"DEEP_WATER":     BiomeType.DEEP_WATER,
+	"SHALLOW_WATER":  BiomeType.SHALLOW_WATER,
+	"SHORELINE":      BiomeType.SHORELINE,
+	"BEACH":          BiomeType.BEACH,
+	"SAND":           BiomeType.SAND,
+	"DESERT":         BiomeType.DESERT,
+	"DIRT":           BiomeType.DIRT,
+	"GRASS":          BiomeType.GRASS,
+	"SWAMP":          BiomeType.SWAMP,
+	"BARREN_PLAINS":  BiomeType.BARREN_PLAINS,
+	"VERDANT_PLAINS": BiomeType.VERDANT_PLAINS,
+	"LUSH_PLAINS":    BiomeType.LUSH_PLAINS,
 }
 
 # ─────────────────────────────────────────────
@@ -169,14 +181,22 @@ var RESEARCH: Dictionary = {}
 ## Key: recipe_id (= item_id)  Value: {inputs, outputs, time, hand_craftable}
 var RECIPES: Dictionary = {}
 
+## Biome definitions loaded from biomes.json.
+## Key: biome_name (e.g. "GRASS")  Value: dict with walkable, speed_modifier, color, etc.
+var BIOMES: Dictionary = {}
+
+## Global simulation mutex — protects chunk/building data shared between
+## simulation threads and the main (UI/render) thread.
+var sim_mutex: Mutex = Mutex.new()
+
 # ─────────────────────────────────────────────
 # LIFECYCLE
 # ─────────────────────────────────────────────
 
 func _ready() -> void:
 	_load_all_json()
-	print("GameData: Loaded %d items, %d buildings, %d research nodes, %d recipes." % [
-		ITEMS.size(), BUILDINGS.size(), RESEARCH.size(), RECIPES.size()
+	print("GameData: Loaded %d biomes, %d items, %d buildings, %d research nodes, %d recipes." % [
+		BIOMES.size(), ITEMS.size(), BUILDINGS.size(), RESEARCH.size(), RECIPES.size()
 	])
 
 # ─────────────────────────────────────────────
@@ -184,9 +204,37 @@ func _ready() -> void:
 # ─────────────────────────────────────────────
 
 func _load_all_json() -> void:
+	_load_biomes()
 	_load_items()
+	_derive_craft_in_after_items()
 	_load_buildings()
 	_load_research()
+
+func _load_biomes() -> void:
+	var raw := _read_json("res://data/biomes.json")
+	for biome_name in raw:
+		var b: Dictionary = raw[biome_name]
+		var c: Array = b.get("color", [1.0, 0.0, 1.0])
+		b["_color"] = Color(c[0], c[1], c[2])
+		BIOMES[biome_name] = b
+
+func get_biome(biome_id: int) -> Dictionary:
+	for b in BIOMES.values():
+		if b.get("id", -1) == biome_id:
+			return b
+	return {}
+
+func is_biome_walkable(biome_id: int) -> bool:
+	var b := get_biome(biome_id)
+	return b.get("walkable", true)
+
+func get_biome_speed_modifier(biome_id: int) -> float:
+	var b := get_biome(biome_id)
+	return b.get("speed_modifier", 0.0)
+
+func get_biome_color(biome_id: int) -> Color:
+	var b := get_biome(biome_id)
+	return b.get("_color", Color.MAGENTA)
 
 func _load_items() -> void:
 	var raw := _read_json("res://data/items.json")
@@ -199,12 +247,13 @@ func _load_items() -> void:
 		# Build recipe index
 		if processed.get("hand_craftable", false) and processed.get("recipe") != null:
 			RECIPES[item_id] = {
-				"name":           processed.get("name", item_id),
-				"building":       "player_craft",
-				"inputs":         processed["recipe"].get("inputs", {}),
-				"outputs":        processed["recipe"].get("outputs", {}),
-				"time":           processed.get("craft_time", 1.0),
-				"hand_craftable": true,
+				"name":             processed.get("name", item_id),
+				"building":         "player_craft",
+				"inputs":           processed["recipe"].get("inputs", {}),
+				"outputs":          processed["recipe"].get("outputs", {}),
+				"time":             processed.get("craft_time", 1.0),
+				"hand_craftable":   true,
+				"requires_research": processed.get("requires_research", ""),
 			}
 
 func _load_buildings() -> void:
@@ -220,13 +269,26 @@ func _load_buildings() -> void:
 		# Build recipe index
 		if processed.get("hand_craftable", false) and processed.get("recipe") != null:
 			RECIPES[bid] = {
-				"name":           processed.get("name", bid),
-				"building":       "player_craft",
-				"inputs":         processed["recipe"].get("inputs", {}),
-				"outputs":        processed["recipe"].get("outputs", {}),
-				"time":           processed.get("craft_time", 1.0),
-				"hand_craftable": true,
+				"name":             processed.get("name", bid),
+				"building":         "player_craft",
+				"inputs":           processed["recipe"].get("inputs", {}),
+				"outputs":          processed["recipe"].get("outputs", {}),
+				"time":             processed.get("craft_time", 1.0),
+				"hand_craftable":   true,
+				"requires_research": processed.get("requires_research", ""),
 			}
+
+## After loading items: set craft_in for Smelter outputs; default remaining to Assembler.
+func _derive_craft_in_after_items() -> void:
+	for item_id in ITEMS:
+		var def: Dictionary = ITEMS[item_id]
+		var out_id: String = def.get("smelts_into", "")
+		if not out_id.is_empty() and ITEMS.has(out_id):
+			if ITEMS[out_id].get("craft_in", "").is_empty():
+				ITEMS[out_id]["craft_in"] = "Smelter"
+	for item_id in ITEMS:
+		if ITEMS[item_id].get("craft_in", "").is_empty():
+			ITEMS[item_id]["craft_in"] = "Assembler"
 
 func _load_research() -> void:
 	var raw := _read_json("res://data/research.json")
@@ -251,6 +313,16 @@ func _process_item_entry(item_id: String, raw: Dictionary) -> Dictionary:
 	# Convert [r,g,b] color array → Color
 	if d.has("color") and d["color"] is Array:
 		d["color"] = _arr_to_color(d["color"])
+	# craft_in: from JSON or derive for items (non-buildings)
+	var ci: String = raw.get("craft_in", raw.get("CRAFT_IN", ""))
+	if ci.is_empty():
+		if d.get("hand_craftable", false) and d.get("recipe") != null:
+			ci = "Hand"
+		elif d.get("resource_type", ResourceType.NONE) != ResourceType.NONE and d.get("recipe") == null:
+			ci = "Miner"
+		else:
+			ci = ""  # Smelter/Assembler set in post-pass or defaulted in get_craft_in
+	d["craft_in"] = ci
 	return d
 
 func _process_building_entry(bid: String, raw: Dictionary) -> Dictionary:
@@ -276,7 +348,11 @@ func _process_building_entry(bid: String, raw: Dictionary) -> Dictionary:
 		var int_arr: Array[int] = []
 		for v in arr:
 			int_arr.append(_TILE_TYPE_MAP.get(v as String, TileType.GRASS) as int)
-		d["can_place_on"] = int_arr
+	# craft_in: from JSON or derive for buildings
+	var ci: String = raw.get("craft_in", raw.get("CRAFT_IN", ""))
+	if ci.is_empty():
+		ci = "Hand" if (d.get("hand_craftable", false) and d.get("recipe") != null) else "Assembler"
+	d["craft_in"] = ci
 	return d
 
 # ─────────────────────────────────────────────
@@ -323,8 +399,24 @@ func get_building(building_id: String) -> Dictionary:
 	return BUILDINGS.get(building_id, {})
 
 ## Returns recipe for crafting item_id, or {} if none.
+## Builds from item/building definition (items.json or buildings.json) so crafting uses the same source as the rest of the game.
 func get_recipe(item_id: String) -> Dictionary:
-	return RECIPES.get(item_id, {})
+	var def: Dictionary = get_item(item_id)
+	if def.is_empty():
+		return {}
+	if not def.get("hand_craftable", false) or def.get("recipe") == null:
+		return {}
+	var r: Variant = def["recipe"]
+	var recipe_dict: Dictionary = r if r is Dictionary else {}
+	return {
+		"name":               def.get("name", item_id),
+		"building":           "player_craft",
+		"inputs":             recipe_dict.get("inputs", {}),
+		"outputs":            recipe_dict.get("outputs", {}),
+		"time":               def.get("craft_time", 1.0),
+		"hand_craftable":     true,
+		"requires_research":  def.get("requires_research", ""),
+	}
 
 ## Returns research node definition, or {} if not found.
 func get_research(research_id: String) -> Dictionary:
@@ -342,6 +434,28 @@ func get_buildings_in_category(category: int) -> Array:
 			result.append(bid)
 	return result
 
+## Returns where an item can be crafted: "Hand", "Miner", "Smelter", "Assembler", "Refinery", "Crusher", etc.
+func get_craft_in(item_id: String) -> String:
+	var def: Dictionary = get_item(item_id)
+	if def.is_empty():
+		return "Assembler"
+	return def.get("craft_in", "Assembler")
+
+## Returns build menu entries for a building category: Array of { item_id, def, craft_in, hand_craftable }.
+func get_build_menu_entries(category: int) -> Array:
+	var result: Array = []
+	for bid in get_buildings_in_category(category):
+		var def: Dictionary = get_building(bid)
+		if def.is_empty():
+			continue
+		result.append({
+			"item_id": bid,
+			"def": def,
+			"craft_in": get_craft_in(bid),
+			"hand_craftable": def.get("hand_craftable", false),
+		})
+	return result
+
 ## Returns all hand-craftable recipe IDs.
 func get_hand_craftable_recipes() -> Array:
 	var result: Array = []
@@ -350,15 +464,49 @@ func get_hand_craftable_recipes() -> Array:
 			result.append(rid)
 	return result
 
+## Returns recipe IDs whose craft_in matches the given building craft_type.
+## e.g. get_recipes_for_building("Assembler") returns all Assembler recipes.
+func get_recipes_for_building(craft_type: String) -> Array:
+	var result: Array = []
+	for item_id in ITEMS:
+		var def: Dictionary = ITEMS[item_id]
+		if def.get("craft_in", "") == craft_type and def.get("recipe") != null:
+			result.append(item_id)
+	return result
 
-## Load a Texture2D from the primary path, falling back to fallback_path
-## if the primary does not exist. Returns null if neither is present.
+## Returns the full recipe dict for any item_id (not just hand-craftable).
+func get_any_recipe(item_id: String) -> Dictionary:
+	if RECIPES.has(item_id):
+		return RECIPES[item_id]
+	var def: Dictionary = get_item(item_id)
+	if def.is_empty() or def.get("recipe") == null:
+		return {}
+	var r: Variant = def["recipe"]
+	var recipe_dict: Dictionary = r if r is Dictionary else {}
+	return {
+		"name":               def.get("name", item_id),
+		"inputs":             recipe_dict.get("inputs", {}),
+		"outputs":            recipe_dict.get("outputs", {}),
+		"time":               def.get("craft_time", 1.0),
+		"hand_craftable":     def.get("hand_craftable", false),
+		"craft_in":           def.get("craft_in", "Assembler"),
+		"requires_research":  def.get("requires_research", ""),
+	}
+
+
+## Path to project icon, used as fallback when no item-specific icon exists
+const DEFAULT_ICON_PATH := "res://icon.svg"
+
+## Load a Texture2D from the primary path, falling back to fallback_path,
+## then to icon.svg if neither exists. Never returns null for item/building icons.
 ## Usage: var tex = GameData.load_texture(idef.get("icon",""), idef.get("icon_fallback",""))
-static func load_texture(primary: String, fallback: String = "") -> Texture2D:
+func load_texture(primary: String, fallback: String = "") -> Texture2D:
 	if not primary.is_empty() and ResourceLoader.exists(primary):
 		return ResourceLoader.load(primary) as Texture2D
 	if not fallback.is_empty() and ResourceLoader.exists(fallback):
 		return ResourceLoader.load(fallback) as Texture2D
+	if ResourceLoader.exists(DEFAULT_ICON_PATH):
+		return ResourceLoader.load(DEFAULT_ICON_PATH) as Texture2D
 	return null
 
 ## Fallback Color for an item when no icon is available.

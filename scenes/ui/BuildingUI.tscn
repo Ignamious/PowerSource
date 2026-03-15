@@ -1,0 +1,192 @@
+[gd_scene format=3 uid="uid://bpcnguy3pbcn8"]
+
+[ext_resource type="Script" uid="uid://bk3i73qsc1yhm" path="res://scripts/ui/BuildingUI.gd" id="1_c5so8"]
+
+[node name="BuildingUI" type="Control" unique_id=495289549]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_c5so8")
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=535661296]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.4)
+
+[node name="WindowPanel" type="PanelContainer" parent="." unique_id=251414978]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -140.0
+offset_right = 250.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RootVBox" type="VBoxContainer" parent="WindowPanel" unique_id=1852817548]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="WindowPanel/RootVBox" unique_id=103533566]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="WindowPanel/RootVBox/Header" unique_id=2088024089]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Building"
+
+[node name="CloseBtn" type="Button" parent="WindowPanel/RootVBox/Header" unique_id=131082377]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+text = "X"
+
+[node name="HSeparator1" type="HSeparator" parent="WindowPanel/RootVBox" unique_id=741507938]
+layout_mode = 2
+
+[node name="TopHBox" type="HBoxContainer" parent="WindowPanel/RootVBox" unique_id=25624411]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CellGrid" type="GridContainer" parent="WindowPanel/RootVBox/TopHBox" unique_id=1849265288]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+columns = 3
+
+[node name="FuelSection" type="VBoxContainer" parent="WindowPanel/RootVBox/TopHBox" unique_id=503874531]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+
+[node name="FuelLabel" type="Label" parent="WindowPanel/RootVBox/TopHBox/FuelSection" unique_id=934962960]
+layout_mode = 2
+text = "Fuel"
+
+[node name="FuelGrid" type="GridContainer" parent="WindowPanel/RootVBox/TopHBox/FuelSection" unique_id=1818752140]
+layout_mode = 2
+columns = 2
+
+[node name="RecipeSection" type="VBoxContainer" parent="WindowPanel/RootVBox/TopHBox" unique_id=1997977708]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RecipeBtn" type="Button" parent="WindowPanel/RootVBox/TopHBox/RecipeSection" unique_id=462261614]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Select Recipe"
+
+[node name="RecipeIcon" type="TextureRect" parent="WindowPanel/RootVBox/TopHBox/RecipeSection" unique_id=1135853881]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+expand_mode = 3
+stretch_mode = 5
+
+[node name="RecipeNameLabel" type="Label" parent="WindowPanel/RootVBox/TopHBox/RecipeSection" unique_id=100308448]
+layout_mode = 2
+text = "No Recipe"
+horizontal_alignment = 1
+
+[node name="CraftProgress" type="ProgressBar" parent="WindowPanel/RootVBox" unique_id=1871262391]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="BottomHBox" type="HBoxContainer" parent="WindowPanel/RootVBox" unique_id=1198376121]
+layout_mode = 2
+
+[node name="InputGrid" type="GridContainer" parent="WindowPanel/RootVBox/BottomHBox" unique_id=1263548889]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 4
+
+[node name="ArrowLabel" type="Label" parent="WindowPanel/RootVBox/BottomHBox" unique_id=372061725]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+text = "→"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OutputGrid" type="GridContainer" parent="WindowPanel/RootVBox/BottomHBox" unique_id=765392965]
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 3
+
+[node name="HSeparator2" type="HSeparator" parent="WindowPanel/RootVBox" unique_id=1425155522]
+layout_mode = 2
+
+[node name="StorageSection" type="VBoxContainer" parent="WindowPanel/RootVBox" unique_id=157296352]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StorageLabel" type="Label" parent="WindowPanel/RootVBox/StorageSection" unique_id=2113554945]
+layout_mode = 2
+text = "Storage"
+
+[node name="StorageScroll" type="ScrollContainer" parent="WindowPanel/RootVBox/StorageSection" unique_id=1100679818]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StorageGrid" type="GridContainer" parent="WindowPanel/RootVBox/StorageSection/StorageScroll" unique_id=1695025495]
+layout_mode = 2
+columns = 10
+
+[node name="PlayerInvSection" type="VBoxContainer" parent="WindowPanel/RootVBox" unique_id=1340787818]
+visible = false
+layout_mode = 2
+
+[node name="PlayerInvLabel" type="Label" parent="WindowPanel/RootVBox/PlayerInvSection" unique_id=271240119]
+layout_mode = 2
+text = "Inventory"
+
+[node name="PlayerInvGrid" type="GridContainer" parent="WindowPanel/RootVBox/PlayerInvSection" unique_id=1278880047]
+layout_mode = 2
+columns = 10
+
+[node name="RecipePopup" type="PanelContainer" parent="." unique_id=1224040941]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -180.0
+offset_right = 150.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PopupVBox" type="VBoxContainer" parent="RecipePopup" unique_id=1995610139]
+layout_mode = 2
+
+[node name="PopupHeader" type="HBoxContainer" parent="RecipePopup/PopupVBox" unique_id=255983542]
+layout_mode = 2
+
+[node name="PopupTitle" type="Label" parent="RecipePopup/PopupVBox/PopupHeader" unique_id=170065928]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Select Recipe"
+
+[node name="PopupCloseBtn" type="Button" parent="RecipePopup/PopupVBox/PopupHeader" unique_id=414718007]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+text = "X"
+
+[node name="PopupScroll" type="ScrollContainer" parent="RecipePopup/PopupVBox" unique_id=1794016796]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RecipeGrid" type="GridContainer" parent="RecipePopup/PopupVBox/PopupScroll" unique_id=833800654]
+layout_mode = 2
+columns = 5

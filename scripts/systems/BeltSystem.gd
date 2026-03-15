@@ -33,7 +33,7 @@ extends Node
 # ─────────────────────────────────────────────
 
 ## Tile size in pixels (must match ChunkManager)
-const TILE_SIZE := 64
+const TILE_SIZE := 32
 
 ## Max items per belt tile
 const MAX_ITEMS_PER_TILE := 2
@@ -167,7 +167,7 @@ func _advance_items(tile_pos: Vector2i, belt: Dictionary) -> void:
 		# Belt is jammed
 		if not belt.get("jammed", false):
 			belt["jammed"] = true
-			EventBus.belt_jammed.emit(tile_pos)
+			EventBus.call_deferred("emit_signal", "belt_jammed", tile_pos)
 
 func _can_receive_item(tile_pos: Vector2i) -> bool:
 	# Check if it's a belt with space
@@ -273,7 +273,22 @@ func _take_from_building_out(tile_pos: Vector2i, filter_item: String) -> String:
 				return item_id
 		return ""
 
-	## Standard buildings: pull from inventory_out
+	## Charger buildings: pull charged cells from inventory_out_cells array
+	if bdef.get("is_charger", false):
+		var out_cells: Array = bstate.get("inventory_out_cells", [])
+		for i in out_cells.size():
+			var cell = out_cells[i]
+			if cell is Dictionary:
+				var cid: String = cell.get("item_id", "")
+				if not filter_item.is_empty() and cid != filter_item:
+					continue
+				out_cells[i] = null
+				bstate["inventory_out_cells"] = out_cells
+				chunk.is_dirty = true
+				return cid
+		return ""
+
+	## Standard buildings: pull from inventory_out dict
 	var inv_out: Dictionary = bstate.get("inventory_out", {})
 	for item_id: String in inv_out:
 		if not filter_item.is_empty() and item_id != filter_item:
@@ -289,8 +304,8 @@ func _take_from_building_out(tile_pos: Vector2i, filter_item: String) -> String:
 	return ""
 
 ## Give one item to a building's input inventory.
-## Chests use "storage"; cell-powered buildings route charged cells to
-## "inventory_cell"; all others use "inventory_in".
+## Chests use "storage"; cell-powered buildings route cells to
+## "inventory_cells" array; chargers to "inventory_in_cells"; others to "inventory_in".
 ## Returns true if accepted, false if no space.
 func _give_to_building_in(tile_pos: Vector2i, item_id: String) -> bool:
 	if _chunk_manager == null:
@@ -319,22 +334,49 @@ func _give_to_building_in(tile_pos: Vector2i, item_id: String) -> bool:
 		chunk.is_dirty = true
 		return true
 
-	## Charged power cells → inventory_cell for cell-powered buildings
+	## Power cells → inventory_cells array for cell-powered buildings
 	var item_def: Dictionary = GameData.get_item(item_id)
-	var inv_key: String = "inventory_in"
-	var max_slots: int = bdef.get("input_slots", 2)
 	if bdef.get("cell_powered", false) and item_def.get("is_power_cell", false):
-		inv_key = "inventory_cell"
-		max_slots = 1
-	var inv: Dictionary = bstate.get(inv_key, {})
-	var existing: int = inv.get(item_id, 0) as int
-	var types_used: int = inv.size()
+		var cell_count: int = bdef.get("cell_slots", bdef.get("input_slots", 1))
+		var cells: Array = bstate.get("inventory_cells", [])
+		while cells.size() < cell_count:
+			cells.append(null)
+		for i in cells.size():
+			if cells[i] == null:
+				var cap: float = item_def.get("cell_capacity", 50000.0)
+				cells[i] = {"item_id": item_id, "current_energy": 0.0, "max_energy": cap}
+				bstate["inventory_cells"] = cells
+				chunk.is_dirty = true
+				return true
+		return false
+
+	## Power cells → charger input slots
+	if bdef.get("is_charger", false) and item_def.get("is_power_cell", false):
+		var in_slots: Array = bstate.get("inventory_in_cells", [])
+		var max_in: int = bdef.get("input_slots", 2)
+		while in_slots.size() < max_in:
+			in_slots.append(null)
+		for i in in_slots.size():
+			if in_slots[i] == null:
+				var cap: float = item_def.get("cell_capacity", 50000.0)
+				in_slots[i] = {"item_id": item_id, "current_energy": 0.0, "max_energy": cap}
+				bstate["inventory_in_cells"] = in_slots
+				chunk.is_dirty = true
+				return true
+		return false
+
+	## Standard items → inventory_in dict
+	var inv_in: Dictionary = bstate.get("inventory_in", {})
+	var max_slots: int = bdef.get("input_slots", 2)
+	var existing: int = inv_in.get(item_id, 0) as int
+	var types_used: int = inv_in.size()
 	if existing <= 0 and types_used >= max_slots:
 		return false
-	if existing >= 20:
+	var max_stack: int = item_def.get("stack_size", 50) as int
+	if existing >= max_stack:
 		return false
-	inv[item_id] = existing + 1
-	bstate[inv_key] = inv
+	inv_in[item_id] = existing + 1
+	bstate["inventory_in"] = inv_in
 	chunk.is_dirty = true
 	return true
 

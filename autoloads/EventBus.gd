@@ -55,6 +55,9 @@ signal player_power_changed(current_power: float, max_power: float)
 ## Emitted when the player's inventory changes
 signal player_inventory_changed(inventory: Dictionary)
 
+## Emitted when hotbar visible count or slot mapping changes (HUD rebuilds)
+signal hotbar_config_changed()
+
 ## Emitted when the player levels up or gains an upgrade
 signal player_upgraded(upgrade_id: String)
 

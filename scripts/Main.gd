@@ -26,9 +26,11 @@ extends Node
 ## Names for all screens - used as keys in the screen map
 const SCREEN_MAIN_MENU  := "main_menu"
 const SCREEN_NEW_GAME   := "new_game"
+const SCREEN_LOAD_GAME  := "load_game"
 const SCREEN_SETTINGS   := "settings"
 const SCREEN_MODS       := "mods"
 const SCREEN_GAME       := "game"
+const SCREEN_LOADING    := "loading"
 
 # ─────────────────────────────────────────────
 # SCENE REFERENCES (preloaded at startup)
@@ -40,9 +42,11 @@ const SCREEN_GAME       := "game"
 var _screen_scenes: Dictionary = {
 	SCREEN_MAIN_MENU: preload("res://scenes/main_menu/MainMenu.tscn"),
 	SCREEN_NEW_GAME:  preload("res://scenes/main_menu/NewGameScreen.tscn"),
+	SCREEN_LOAD_GAME: preload("res://scenes/main_menu/LoadGameScreen.tscn"),
 	SCREEN_SETTINGS:  preload("res://scenes/main_menu/SettingsScreen.tscn"),
 	SCREEN_MODS:      preload("res://scenes/main_menu/ModsScreen.tscn"),
 	SCREEN_GAME:      preload("res://scenes/game/Game.tscn"),
+	SCREEN_LOADING:   preload("res://scenes/main_menu/LoadingScreen.tscn"),
 }
 
 # ─────────────────────────────────────────────
@@ -116,15 +120,24 @@ func go_back() -> void:
 ## Called by NewGameScreen when player clicks Play.
 func start_new_game(seed: String, config: Dictionary = {}) -> void:
 	print("Main: Starting new game with seed '%s'" % seed)
-	# Clear history (can't go back to menu once in game without quitting)
 	_screen_history.clear()
-	go_to(SCREEN_GAME, {"seed": seed, "config": config, "new_game": true}, false)
+	go_to(SCREEN_LOADING, {"seed": seed, "world_config": config}, false)
 
-## Load an existing save game.
-func load_game(slot: int) -> void:
-	print("Main: Loading save slot %d" % slot)
+func _finish_loading(seed: String, config: Dictionary, pregenerated_chunks: Array) -> void:
+	print("Main: Loading complete, starting game.")
 	_screen_history.clear()
-	go_to(SCREEN_GAME, {"save_slot": slot, "new_game": false}, false)
+	go_to(SCREEN_GAME, {
+		"seed": seed,
+		"world_config": config,
+		"new_game": true,
+		"pregenerated_chunks": pregenerated_chunks,
+	}, false)
+
+## Load an existing save game by save_key (e.g. "Auto_Save_3" or "MySave").
+func load_game(save_key: String) -> void:
+	print("Main: Loading save '%s'" % save_key)
+	_screen_history.clear()
+	go_to(SCREEN_GAME, {"save_key": save_key, "new_game": false}, false)
 
 # ─────────────────────────────────────────────
 # PRIVATE: SCREEN MANAGEMENT

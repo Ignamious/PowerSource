@@ -35,32 +35,38 @@ const COLOR_HOTBAR_SEL   := Color(0.90, 0.60, 0.08, 0.40)
 const COLOR_TEXT         := Color(0.88, 0.85, 0.78)
 
 const HOTBAR_COLS      := 10    ## Slots per row
-const HOTBAR_ROWS_VIS  := 3     ## Visible rows in HUD at once
-const HOTBAR_SLOT_SIZE := 38    ## Pixel size of each slot
+const HOTBAR_SLOT_SIZE := 32    ## Pixel size of each slot
+const HOTBAR_ROW_BTN_W := 13    ## Row selector button width (1/3 of slot)
 const NOTIFICATION_DURATION := 3.0
 
 # ─────────────────────────────────────────────
-# NODE REFERENCES
+# NODE REFERENCES (from HUD.tscn scene)
 # ─────────────────────────────────────────────
 
-var _power_bar: ProgressBar = null
-var _power_label: Label = null
-var _time_label: Label = null
-var _status_label: Label = null
-## Root container for the hotbar block (rows + scroll arrows)
-var _hotbar_root: HBoxContainer = null
-## VBox holding the 3 HBoxContainers (one per visible row)
-# var _hotbar_rows_vbox: VBoxContainer = null
-## Flat array of 30 slot Panel nodes (HOTBAR_ROWS_VIS × HOTBAR_COLS)
+@onready var _power_bar: ProgressBar = $PowerBar
+@onready var _power_label: Label = $PowerLabel
+@onready var _time_label: Label = $TimeLabel
+@onready var _status_label: Label = $StatusLabel
+@onready var _hotbar_root: HBoxContainer = $HotbarRoot
+@onready var _hotbar_bg: ColorRect = $HotbarBg
+@onready var _hotbar_rows_vbox: VBoxContainer = $HotbarRoot/HotbarRowsVbox
+@onready var _notification_container: VBoxContainer = $NotificationContainer
+@onready var _minimap_viewport: SubViewport = $MinimapViewportContainer/MinimapViewport
+@onready var _mining_bar_container: VBoxContainer = $MiningBarContainer
+@onready var _mining_bar: ProgressBar = $MiningBarContainer/MiningBar
+@onready var _craft_progress_bar: ProgressBar = $CraftQueuePanel/ProgressBar
+
+## Flat array of slot controls (up to 3×10) — populated by _build_hotbar_section
 var _hotbar_slots: Array = []
-var _scroll_up_btn: Button = null
-var _scroll_dn_btn: Button = null
-var _notification_container: VBoxContainer = null
+## Row selector buttons 1, 2, 3 — from scene
+var _hotbar_row_buttons: Array[Button] = []
+@onready var _hotbar_picker_popup: Control = $HotbarPickerPopup
+var _hotbar_picker_slots: Array = []
+var _hotbar_picker_slot_idx: int = -1  ## Which visible slot we're replacing
+
 var _minimap_canvas: _MinimapCanvas = null
-var _minimap_viewport: SubViewport = null
 var _minimap_camera: Camera2D = null
 var _tooltip: _TileTooltip = null
-@onready var _hotbar_rows_vbox = $Control/HBoxContainer
 
 ## Craft queue panel (bottom-left, above hotbar)
 var _craft_queue_panel: _CraftQueuePanel = null
@@ -83,20 +89,24 @@ var _player_ref: Node = null
 var _minimap_player: Node2D = null
 var _minimap_chunk_manager: ChunkManager = null
 
-## Container for the mining progress bar (hidden when not mining)
-var _mining_bar_container: Control = null
-var _mining_bar: ProgressBar = null
-
 # ─────────────────────────────────────────────
 # LIFECYCLE
 # ─────────────────────────────────────────────
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP  # HUD doesn't eat input by default
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	_build_ui()
+	_setup_scene_overrides()
+	_build_hotbar_section(1)  # Default 1 row until player is set
 	_connect_signals()
+
+func _input(event: InputEvent) -> void:
+	# ESC closes row picker popup
+	if _hotbar_picker_popup and _hotbar_picker_popup.visible:
+		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+			_close_hotbar_picker()
+			get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
 	# Update game time display and minimap every 0.5 seconds
@@ -119,375 +129,360 @@ func _process(delta: float) -> void:
 			_mining_bar.value = _minimap_player.get("mining_progress")
 
 # ─────────────────────────────────────────────
-# UI CONSTRUCTION
+# SCENE SETUP (overrides + dynamic parts)
 # ─────────────────────────────────────────────
 
-func _build_ui() -> void:
-	# ── POWER BAR (top-left) ─────────────────────────────────
-	var power_panel := _make_panel()
-	power_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	power_panel.offset_right = 300
-	power_panel.offset_bottom = 60
-	power_panel.offset_left = 10
-	power_panel.offset_top = 10
-	add_child(power_panel)
-
-	# Lightning bolt icon
-	var power_icon := Label.new()
-	power_icon.text = "⚡"
-	power_icon.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	power_icon.offset_left = 18; power_icon.offset_top = 16
-	power_icon.offset_right = 45; power_icon.offset_bottom = 50
-	power_icon.add_theme_font_size_override("font_size", 22)
-	power_icon.add_theme_color_override("font_color", Color(0.90, 0.65, 0.10))
-	power_icon.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(power_icon)
-
-	_power_bar = ProgressBar.new()
-	_power_bar.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_power_bar.offset_left = 45; _power_bar.offset_top = 18
-	_power_bar.offset_right = 290; _power_bar.offset_bottom = 40
-	_power_bar.min_value = 0.0; _power_bar.max_value = 1.0
-	_power_bar.value = 0.8
+## Apply theme overrides and build parts that must be created in code (minimap internals, tooltip, etc.)
+func _setup_scene_overrides() -> void:
+	# Power bar: styles for color coding at runtime
 	_power_bar.show_percentage = false
-	_power_bar.mouse_filter = Control.MOUSE_FILTER_STOP
-
 	var pb_style := StyleBoxFlat.new()
 	pb_style.bg_color = COLOR_POWER_HIGH
-	pb_style.corner_radius_top_left = 3; pb_style.corner_radius_top_right = 3
-	pb_style.corner_radius_bottom_left = 3; pb_style.corner_radius_bottom_right = 3
+	pb_style.set_corner_radius_all(3)
 	_power_bar.add_theme_stylebox_override("fill", pb_style)
-	var pb_bg_style := StyleBoxFlat.new()
-	pb_bg_style.bg_color = Color(0.08, 0.10, 0.15)
-	pb_bg_style.corner_radius_top_left = 3; pb_bg_style.corner_radius_top_right = 3
-	pb_bg_style.corner_radius_bottom_left = 3; pb_bg_style.corner_radius_bottom_right = 3
-	_power_bar.add_theme_stylebox_override("background", pb_bg_style)
-	add_child(_power_bar)
+	var pb_bg := StyleBoxFlat.new()
+	pb_bg.bg_color = Color(0.08, 0.10, 0.15)
+	pb_bg.set_corner_radius_all(3)
+	_power_bar.add_theme_stylebox_override("background", pb_bg)
 
-	_power_label = Label.new()
-	_power_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_power_label.offset_left = 45; _power_label.offset_top = 40
-	_power_label.offset_right = 290; _power_label.offset_bottom = 60
-	_power_label.text = "100 kJ / 100 kJ"
+	# Power icon + label theme
+	$PowerIcon.add_theme_font_size_override("font_size", 22)
+	$PowerIcon.add_theme_color_override("font_color", Color(0.90, 0.65, 0.10))
+	$PowerIcon.mouse_filter = Control.MOUSE_FILTER_STOP
 	_power_label.add_theme_font_size_override("font_size", 12)
 	_power_label.add_theme_color_override("font_color", COLOR_TEXT)
-	_power_label.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_power_label)
 
-	# ── TIME DISPLAY (top-right) ──────────────────────────────
-	var time_panel := _make_panel()
-	time_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	time_panel.anchor_left = 1.0
-	time_panel.offset_left = -180; time_panel.offset_right = -10
-	time_panel.offset_top = 10; time_panel.offset_bottom = 50
-	add_child(time_panel)
-
-	_time_label = Label.new()
-	_time_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_time_label.anchor_left = 1.0
-	_time_label.offset_left = -175; _time_label.offset_right = -14
-	_time_label.offset_top = 14; _time_label.offset_bottom = 46
-	_time_label.text = "Day 1  00:00"
+	# Time label
 	_time_label.add_theme_font_size_override("font_size", 16)
 	_time_label.add_theme_color_override("font_color", COLOR_TEXT)
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_time_label.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_time_label)
 
-	# ── HOTBAR (bottom-center) ────────────────────────────────
-	# Layout: [▲] [VBox of 3 row HBoxContainers] [▼]
-	# Total visible: 3 rows × 10 cols of HOTBAR_SLOT_SIZE slots
-
-	var slot_step: int = HOTBAR_SLOT_SIZE + 3
-	var rows_height: int = HOTBAR_ROWS_VIS * slot_step - 3
-	var grid_width: int  = HOTBAR_COLS * slot_step - 3
-	var arrow_w: int     = 22
-	var total_width: int = grid_width + arrow_w * 2 + 8  # 8px padding between arrows and grid
-
-	# Background panel
-	var hotbar_bg := _make_panel()
-	hotbar_bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	hotbar_bg.anchor_left  = 0.5
-	hotbar_bg.anchor_right = 0.5
-	hotbar_bg.offset_left   = -total_width / 2 - 4
-	hotbar_bg.offset_right  =  total_width / 2 + 4
-	hotbar_bg.offset_top    = -rows_height - 14
-	hotbar_bg.offset_bottom = -6
-	add_child(hotbar_bg)
-
-	# Root HBox: scroll-up | rows | scroll-down
-	_hotbar_root = HBoxContainer.new()
-	_hotbar_root.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_hotbar_root.anchor_left  = 0.5
-	_hotbar_root.anchor_right = 0.5
-	_hotbar_root.offset_left   = -total_width / 2
-	_hotbar_root.offset_right  =  total_width / 2
-	_hotbar_root.offset_top    = -rows_height - 10
-	_hotbar_root.offset_bottom = -8
-	_hotbar_root.add_theme_constant_override("separation", 4)
-	_hotbar_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_hotbar_root)
-
-	# ▲ scroll button
-	_scroll_up_btn = Button.new()
-	_scroll_up_btn.text = "▲"
-	_scroll_up_btn.custom_minimum_size = Vector2(arrow_w, rows_height)
-	_scroll_up_btn.size_flags_vertical = Control.SIZE_FILL
-	_scroll_up_btn.pressed.connect(_on_hotbar_scroll.bind(-1))
-	_hotbar_root.add_child(_scroll_up_btn)
-
-	# VBox of 3 visible rows
-	_hotbar_rows_vbox = VBoxContainer.new()
-	_hotbar_rows_vbox.add_theme_constant_override("separation", 3)
-	_hotbar_rows_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hotbar_rows_vbox.mouse_filter = Control.MOUSE_FILTER_STOP
-	_hotbar_root.add_child(_hotbar_rows_vbox)
-
-	# ▼ scroll button
-	_scroll_dn_btn = Button.new()
-	_scroll_dn_btn.text = "▼"
-	_scroll_dn_btn.custom_minimum_size = Vector2(arrow_w, rows_height)
-	_scroll_dn_btn.size_flags_vertical = Control.SIZE_FILL
-	_scroll_dn_btn.pressed.connect(_on_hotbar_scroll.bind(1))
-	_hotbar_root.add_child(_scroll_dn_btn)
-
-	# Create 3 visible rows × 10 slots each
-	for r in HOTBAR_ROWS_VIS:
-		var row_hbox := HBoxContainer.new()
-		row_hbox.add_theme_constant_override("separation", 3)
-		row_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row_hbox.mouse_filter = Control.MOUSE_FILTER_STOP
-		_hotbar_rows_vbox.add_child(row_hbox)
-		for c in HOTBAR_COLS:
-			var slot := _create_hotbar_slot(r, c)
-			row_hbox.add_child(slot)
-			_hotbar_slots.append(slot)
-
-	# ── STATUS TEXT (above hotbar) ────────────────────────────
-	var hotbar_total_h: int = HOTBAR_ROWS_VIS * (HOTBAR_SLOT_SIZE + 3)
-	_status_label = Label.new()
-	_status_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_status_label.anchor_left = 0.2; _status_label.anchor_right = 0.8
-	_status_label.offset_top = -hotbar_total_h - 36
-	_status_label.offset_bottom = -hotbar_total_h - 16
+	# Status label
 	_status_label.text = _build_status_text(false)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_size_override("font_size", 15)
 	_status_label.add_theme_color_override("font_color", Color(0.90, 0.60, 0.08))
-	_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_status_label)
 
-	# ── MINING PROGRESS BAR (above hotbar, visible only while mining) ─────────
-	var mb_width: int = HOTBAR_COLS * (HOTBAR_SLOT_SIZE + 3)
-
-	_mining_bar_container = Control.new()
-	_mining_bar_container.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_mining_bar_container.anchor_left  = 0.5
-	_mining_bar_container.anchor_right = 0.5
-	_mining_bar_container.offset_left   = -mb_width / 2
-	_mining_bar_container.offset_right  =  mb_width / 2
-	_mining_bar_container.offset_top    = -hotbar_total_h - 56
-	_mining_bar_container.offset_bottom = -hotbar_total_h - 38
-	_mining_bar_container.mouse_filter  = Control.MOUSE_FILTER_IGNORE
+	# Mining bar container: add bg, icon, label (scene has container + bar)
 	_mining_bar_container.visible = false
-	add_child(_mining_bar_container)
-
-	# Dark amber tinted background
+	_mining_bar.show_percentage = false
 	var mb_bg := ColorRect.new()
 	mb_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	mb_bg.color = Color(0.07, 0.05, 0.02, 0.92)
 	mb_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mining_bar_container.add_child(mb_bg)
-
-	# Pickaxe icon on the left
+	_mining_bar_container.move_child(mb_bg, 0)
 	var mb_icon := Label.new()
 	mb_icon.text = "⛏"
 	mb_icon.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	mb_icon.offset_left  = 5
+	mb_icon.offset_left = 5
 	mb_icon.offset_right = 25
 	mb_icon.add_theme_font_size_override("font_size", 13)
 	mb_icon.add_theme_color_override("font_color", Color(0.90, 0.60, 0.08))
-	mb_icon.vertical_alignment   = VERTICAL_ALIGNMENT_CENTER
+	mb_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	mb_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mining_bar_container.add_child(mb_icon)
-
-	# "Mining…" label on the right
 	var mb_label := Label.new()
 	mb_label.text = "Mining…"
 	mb_label.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	mb_label.offset_left  = -72
+	mb_label.offset_left = -72
 	mb_label.offset_right = -6
 	mb_label.add_theme_font_size_override("font_size", 12)
 	mb_label.add_theme_color_override("font_color", Color(0.90, 0.60, 0.08))
 	mb_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	mb_label.vertical_alignment   = VERTICAL_ALIGNMENT_CENTER
+	mb_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	mb_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mining_bar_container.add_child(mb_label)
-
-	# Amber progress bar filling the space between icon and label
-	_mining_bar = ProgressBar.new()
-	_mining_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_mining_bar.offset_left   = 28
-	_mining_bar.offset_right  = -76
-	_mining_bar.offset_top    = 4
-	_mining_bar.offset_bottom = -4
-	_mining_bar.min_value = 0.0
-	_mining_bar.max_value = 1.0
-	_mining_bar.value = 0.0
-	_mining_bar.show_percentage = false
-	_mining_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
 	var mb_fill := StyleBoxFlat.new()
 	mb_fill.bg_color = Color(0.90, 0.60, 0.08)
-	mb_fill.corner_radius_top_left    = 3
-	mb_fill.corner_radius_top_right   = 3
-	mb_fill.corner_radius_bottom_left = 3
-	mb_fill.corner_radius_bottom_right = 3
+	mb_fill.set_corner_radius_all(3)
 	_mining_bar.add_theme_stylebox_override("fill", mb_fill)
-
 	var mb_track := StyleBoxFlat.new()
 	mb_track.bg_color = Color(0.10, 0.08, 0.03)
-	mb_track.corner_radius_top_left    = 3
-	mb_track.corner_radius_top_right   = 3
-	mb_track.corner_radius_bottom_left = 3
-	mb_track.corner_radius_bottom_right = 3
+	mb_track.set_corner_radius_all(3)
 	_mining_bar.add_theme_stylebox_override("background", mb_track)
-	_mining_bar_container.add_child(_mining_bar)
 
-	# Pre-compute minimap dimensions so the notification container can avoid overlap
-	var mini_canvas_px: int = _MinimapCanvas.TILE_PX * _MinimapCanvas.TILE_RADIUS * 2
-	var mini_panel_w: int = mini_canvas_px + 16   # 8px margin each side → 176
-	var mini_panel_h: int = mini_canvas_px + 44   # label + canvas + padding → 204
-	var mini_top: int     = 60                     # starts below time display (y≈50)
+	# Craft queue progress bar (like MiningBar)
+	_craft_progress_bar.min_value = 0
+	_craft_progress_bar.max_value = 100
+	_craft_progress_bar.value = 0
+	_craft_progress_bar.show_percentage = false
+	_craft_progress_bar.visible = false
+	var cq_fill := StyleBoxFlat.new()
+	cq_fill.bg_color = Color(0.20, 0.75, 0.45)
+	cq_fill.set_corner_radius_all(3)
+	_craft_progress_bar.add_theme_stylebox_override("fill", cq_fill)
+	var cq_track := StyleBoxFlat.new()
+	cq_track.bg_color = Color(0.10, 0.10, 0.15)
+	cq_track.set_corner_radius_all(3)
+	_craft_progress_bar.add_theme_stylebox_override("background", cq_track)
 
-	# ── NOTIFICATIONS (right side, left of minimap) ───────────
-	_notification_container = VBoxContainer.new()
-	_notification_container.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_notification_container.anchor_left = 1.0
-	_notification_container.offset_left  = -400
-	_notification_container.offset_right = -(mini_panel_w + 20)  # stay left of minimap
-	_notification_container.offset_top   = 70
-	_notification_container.offset_bottom = 500
-	_notification_container.add_theme_constant_override("separation", 6)
-	_notification_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_notification_container)
-
-	# ── MINIMAP (top-right, below time display) ───────────────
-	var minimap_bg := _make_panel()
-	minimap_bg.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	minimap_bg.anchor_left   = 1.0
-	minimap_bg.anchor_top    = 0.0
-	minimap_bg.offset_left   = -(mini_panel_w + 10)
-	minimap_bg.offset_right  = -10
-	minimap_bg.offset_top    = mini_top
-	minimap_bg.offset_bottom = mini_top + mini_panel_h
-	add_child(minimap_bg)
-
-	var minimap_label := Label.new()
-	minimap_label.text = "MAP  [M]"
-	minimap_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	minimap_label.anchor_left   = 1.0
-	minimap_label.anchor_top    = 0.0
-	minimap_label.offset_left   = -(mini_panel_w + 6)
-	minimap_label.offset_right  = -14
-	minimap_label.offset_top    = mini_top + 4
-	minimap_label.offset_bottom = mini_top + 20
-	minimap_label.add_theme_font_size_override("font_size", 11)
-	minimap_label.add_theme_color_override("font_color", Color(0.70, 0.68, 0.62))
-	minimap_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	minimap_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(minimap_label)
-
-	var _mini_svc := SubViewportContainer.new()
-	_mini_svc.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_mini_svc.anchor_left   = 1.0
-	_mini_svc.anchor_top    = 0.0
-	_mini_svc.offset_left   = -(mini_canvas_px + 18)
-	_mini_svc.offset_right  = -18
-	_mini_svc.offset_top    = mini_top + 22
-	_mini_svc.offset_bottom = mini_top + 22 + mini_canvas_px
-	_mini_svc.custom_minimum_size = Vector2(mini_canvas_px, mini_canvas_px)
-	_mini_svc.stretch = true
-	_mini_svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_mini_svc)
-	_minimap_viewport = SubViewport.new()
-	_minimap_viewport.size = Vector2i(mini_canvas_px, mini_canvas_px)
+	# Minimap: add camera, canvas, marker to viewport
+	_minimap_viewport.size = Vector2i(_MinimapCanvas.TILE_PX * _MinimapCanvas.TILE_RADIUS * 2, _MinimapCanvas.TILE_PX * _MinimapCanvas.TILE_RADIUS * 2)
 	_minimap_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_PARENT_VISIBLE
-	_mini_svc.add_child(_minimap_viewport)
 	_minimap_camera = Camera2D.new()
 	_minimap_camera.enabled = true
-	var _mini_zoom := float(_MinimapCanvas.TILE_PX) / float(ChunkManager.TILE_SIZE)
-	_minimap_camera.zoom = Vector2(_mini_zoom, _mini_zoom)
+	var mini_zoom := float(_MinimapCanvas.TILE_PX) / float(ChunkManager.TILE_SIZE)
+	_minimap_camera.zoom = Vector2(mini_zoom, mini_zoom)
 	_minimap_camera.position_smoothing_enabled = false
 	_minimap_viewport.add_child(_minimap_camera)
-	var _mini_marker_layer := CanvasLayer.new()
-	_minimap_viewport.add_child(_mini_marker_layer)
-	var _mini_marker := _MinimapMarker.new()
-	_mini_marker.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_mini_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_mini_marker_layer.add_child(_mini_marker)
+	var marker_layer := CanvasLayer.new()
+	_minimap_viewport.add_child(marker_layer)
+	var mini_marker := _MinimapMarker.new()
+	mini_marker.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mini_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker_layer.add_child(mini_marker)
+	_minimap_canvas = _MinimapCanvas.new()
+	_minimap_canvas.custom_minimum_size = _minimap_viewport.size
+	_minimap_viewport.add_child(_minimap_canvas)
+	_minimap_viewport.move_child(_minimap_canvas, 0)
 
-	# ── TILE TOOLTIP (lower-right, above hotbar area) ─────────
+	# Notification container
+	_notification_container.add_theme_constant_override("separation", 6)
+	_notification_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# Tile tooltip (inner class builds its own UI)
 	_tooltip = _TileTooltip.new()
-	_tooltip.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_tooltip.anchor_left = 1.0
-	_tooltip.anchor_top  = 1.0
-	_tooltip.offset_left   = -230
-	_tooltip.offset_right  = -10
-	_tooltip.offset_top    = -(HOTBAR_SLOT_SIZE + 100)   # 100px panel above hotbar
-	_tooltip.offset_bottom = -(HOTBAR_SLOT_SIZE + 18)
-	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$TileTooltip.add_child(_tooltip)
+	_tooltip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tooltip.offset_left = 0
+	_tooltip.offset_right = 0
+	_tooltip.offset_top = 0
+	_tooltip.offset_bottom = 0
 	_tooltip.visible = false
-	add_child(_tooltip)
 
-	# ── CRAFT QUEUE (bottom-left, above hotbar) ────────────────
+	# Craft queue panel (inner class)
+	$CraftQueuePanel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$CraftQueuePanel/QueueRows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_craft_queue_panel = _CraftQueuePanel.new()
-	_craft_queue_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_craft_queue_panel.anchor_top = 1.0
-	_craft_queue_panel.offset_left   = 10
-	_craft_queue_panel.offset_right  = 240
-	_craft_queue_panel.offset_top    = -(rows_height + 14 + 160)  # above hotbar, up to 5 slots
-	_craft_queue_panel.offset_bottom = -(rows_height + 14)
-	_craft_queue_panel.mouse_filter  = Control.MOUSE_FILTER_IGNORE
+	_craft_queue_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$CraftQueuePanel.add_child(_craft_queue_panel)
+	_craft_queue_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_craft_queue_panel.visible = false
-	add_child(_craft_queue_panel)
 
-func _create_hotbar_slot(vis_row: int, col: int) -> Control:
-	## vis_row = 0..2 (which visible row), col = 0..9
+func _build_hotbar_section(visible_count: int) -> void:
+	visible_count = clampi(visible_count, 1, 3)
+	_hotbar_slots.clear()
+	_hotbar_row_buttons.clear()
+
+	var slot_step: int = HOTBAR_SLOT_SIZE + 3
+	var rows_height: int = visible_count * slot_step - 3
+	var grid_width: int = HOTBAR_COLS * slot_step - 3
+	var row_btn_w: int = HOTBAR_ROW_BTN_W
+	var total_width: int = grid_width + row_btn_w + 8
+
+	# Update scene hotbar layout (user can tweak in editor)
+	_hotbar_bg.offset_left = -total_width / 2 - 4
+	_hotbar_bg.offset_right = total_width / 2 + 4
+	_hotbar_bg.offset_top = -rows_height - 14
+	_hotbar_bg.offset_bottom = -6
+	_hotbar_root.offset_left = -total_width / 2
+	_hotbar_root.offset_right = total_width / 2
+	_hotbar_root.offset_top = -rows_height - 10
+	_hotbar_root.offset_bottom = -8
+
+	var btn_tex: Texture2D = load("res://assets/hotbar/button.png") as Texture2D
+	# Row0, Row1, Row2 from scene — each has [RowBtn] then we add 10 slots
+	for i in range(3):
+		var row: HBoxContainer = _hotbar_rows_vbox.get_child(i) as HBoxContainer
+		row.visible = (i < visible_count)
+		if i >= visible_count:
+			continue
+		# Row button is first child (RowBtn1, RowBtn2, RowBtn3)
+		var rb: Button = row.get_child(0) as Button
+		rb.text = str(i + 1)
+		if btn_tex:
+			rb.icon = btn_tex
+			rb.expand_icon = true
+		rb.custom_minimum_size = Vector2(row_btn_w, HOTBAR_SLOT_SIZE)
+		rb.add_theme_font_size_override("font_size", 12)
+		for conn in rb.get_signal_connection_list("pressed"):
+			rb.pressed.disconnect(conn.callable)
+		rb.pressed.connect(_on_hotbar_row_btn_pressed.bind(i))
+		_hotbar_row_buttons.append(rb)
+		# Clear slots (children after index 0) and add new ones
+		# Must remove_child first — queue_free() is deferred, so a plain while loop would never exit
+		while row.get_child_count() > 1:
+			var child := row.get_child(1)
+			row.remove_child(child)
+			child.queue_free()
+		for c in HOTBAR_COLS:
+			var slot := _create_hotbar_slot(i, c, i == 0)  # Only row 0 has number keys
+			row.add_child(slot)
+			_hotbar_slots.append(slot)
+
+	# Row picker popup (built once, shown when needed)
+	_build_hotbar_picker_popup()
+
+func _build_hotbar_picker_popup() -> void:
+	for c in _hotbar_picker_popup.get_children():
+		c.queue_free()
+	_hotbar_picker_popup.visible = false
+	_hotbar_picker_popup.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	# Background (click to close)
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.02, 0.03, 0.06, 0.85)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	bg.gui_input.connect(_on_picker_bg_input)
+	_hotbar_picker_popup.add_child(bg)
+
+	# Panel with 10 rows
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.0
+	panel.offset_left = -180
+	panel.offset_right = 180
+	panel.offset_top = 10
+	panel.offset_bottom = 270
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = COLOR_HOTBAR_BG
+	ps.border_color = Color(0.20, 0.22, 0.30)
+	ps.set_border_width_all(1)
+	ps.set_corner_radius_all(6)
+	ps.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", ps)
+	_hotbar_picker_popup.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 4)
+	vbox.gui_input.connect(_on_picker_bg_input)  # Click between rows to close
+	panel.add_child(vbox)
+
+	_hotbar_picker_slots.clear()
+	for row in 10:
+		var row_hbox := HBoxContainer.new()
+		row_hbox.add_theme_constant_override("separation", 3)
+		for col in HOTBAR_COLS:
+			var slot := _create_picker_slot(row, col)
+			row_hbox.add_child(slot)
+			_hotbar_picker_slots.append(slot)
+		vbox.add_child(row_hbox)
+
+func _create_picker_slot(row: int, col: int) -> Control:
 	var slot := Panel.new()
 	slot.custom_minimum_size = Vector2(HOTBAR_SLOT_SIZE, HOTBAR_SLOT_SIZE)
-	slot.set_meta("vis_row", vis_row)
+	slot.set_meta("row", row)
 	slot.set_meta("col", col)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.08, 0.12)
+	style.border_color = Color(0.20, 0.22, 0.30)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	slot.add_theme_stylebox_override("panel", style)
+	var item_icon := TextureRect.new()
+	item_icon.name = "ItemSwatch"
+	item_icon.set_anchors_preset(Control.PRESET_CENTER)
+	item_icon.offset_left = -11; item_icon.offset_right = 11
+	item_icon.offset_top = -9; item_icon.offset_bottom = 9
+	item_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	item_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	item_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(item_icon)
+	var count_lbl := Label.new()
+	count_lbl.name = "CountLabel"
+	count_lbl.text = ""
+	count_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	count_lbl.anchor_left = 1.0; count_lbl.anchor_top = 1.0
+	count_lbl.offset_left = -19; count_lbl.offset_right = -2
+	count_lbl.offset_top = -11; count_lbl.offset_bottom = -2
+	count_lbl.add_theme_font_size_override("font_size", 10)
+	count_lbl.add_theme_color_override("font_color", Color.WHITE)
+	count_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(count_lbl)
+	slot.gui_input.connect(_on_picker_slot_input.bind(row, col))
+	return slot
 
+func _on_hotbar_row_btn_pressed(slot_idx: int) -> void:
+	_hotbar_picker_slot_idx = slot_idx
+	_update_hotbar_picker_display()
+	_hotbar_picker_popup.visible = true
+
+func _on_picker_bg_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		_close_hotbar_picker()
+
+func _on_picker_slot_input(event: InputEvent, row: int, col: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		if _player_ref and _player_ref.has_method("set_hotbar_slot_mapping") and _hotbar_picker_slot_idx >= 0:
+			_player_ref.set_hotbar_slot_mapping(_hotbar_picker_slot_idx, row)
+			_close_hotbar_picker()
+
+func _close_hotbar_picker() -> void:
+	_hotbar_picker_popup.visible = false
+	_hotbar_picker_slot_idx = -1
+
+func _update_hotbar_picker_display() -> void:
+	if not _player_ref or _hotbar_picker_slots.is_empty():
+		return
+	for i in range(_hotbar_picker_slots.size()):
+		var row: int = i / HOTBAR_COLS
+		var col: int = i % HOTBAR_COLS
+		var slot: Panel = _hotbar_picker_slots[i]
+		var item_id = _player_ref.get_hotbar_item(row, col)
+		var item_name: String = str(item_id) if item_id != null else ""
+		var count: int = _player_inventory.get(item_name, 0) if item_name != "" else 0
+		var item_def: Dictionary = GameData.get_item(item_name) if item_name != "" else {}
+		var icon_rect: TextureRect = slot.get_node_or_null("ItemSwatch")
+		if icon_rect:
+			icon_rect.texture = GameData.load_texture(
+				item_def.get("icon", ""), item_def.get("icon_fallback", "")) if item_name != "" else null
+		var lbl: Label = slot.get_node_or_null("CountLabel")
+		if lbl:
+			lbl.text = str(count) if (item_name != "" and count > 1) else ""
+
+func _on_hotbar_config_changed() -> void:
+	if _player_ref and _player_ref.has_method("get"):
+		_build_hotbar_section(_player_ref.hotbar_visible_count)
+		_update_hotbar_display()
+
+func _create_hotbar_slot(vis_row: int, col: int, show_number_keys: bool = true) -> Control:
+	## vis_row = 0..2 (which visible row), col = 0..9. Uses button.png texture.
+	var btn_tex: Texture2D = load("res://assets/hotbar/button.png") as Texture2D
+	var wrapper := Panel.new()
+	wrapper.custom_minimum_size = Vector2(HOTBAR_SLOT_SIZE, HOTBAR_SLOT_SIZE)
+	wrapper.set_meta("vis_row", vis_row)
+	wrapper.set_meta("col", col)
 	var style_empty := StyleBoxFlat.new()
 	style_empty.bg_color = Color(0.06, 0.08, 0.12)
 	style_empty.border_color = Color(0.20, 0.22, 0.30)
-	style_empty.border_width_left = 1; style_empty.border_width_right = 1
-	style_empty.border_width_top = 1; style_empty.border_width_bottom = 1
-	style_empty.corner_radius_top_left = 4; style_empty.corner_radius_top_right = 4
-	style_empty.corner_radius_bottom_left = 4; style_empty.corner_radius_bottom_right = 4
-	slot.add_theme_stylebox_override("panel", style_empty)
+	style_empty.set_border_width_all(1)
+	style_empty.set_corner_radius_all(4)
+	wrapper.add_theme_stylebox_override("panel", style_empty)
 
-	# Number key label (col 0 = key 1 … col 9 = key 0)
+	# Button texture as background (behind labels) — scale to slot size
+	if btn_tex:
+		var tex_rect := TextureRect.new()
+		tex_rect.texture = btn_tex
+		tex_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tex_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		wrapper.add_child(tex_rect)
+
+	# Number key label (only row 0)
 	var num_label := Label.new()
-	num_label.text = str((col + 1) % 10)
+	num_label.text = str((col + 1) % 10) if show_number_keys else ""
 	num_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	num_label.offset_left = 2; num_label.offset_top = 1
 	num_label.offset_right = 12; num_label.offset_bottom = 10
 	num_label.add_theme_font_size_override("font_size", 10)
 	num_label.add_theme_color_override("font_color", Color(0.45, 0.43, 0.40))
 	num_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.add_child(num_label)
+	wrapper.add_child(num_label)
 
-	# Item color swatch (placeholder for icon)
-	var item_swatch := ColorRect.new()
-	item_swatch.name = "ItemSwatch"
-	item_swatch.color = Color.TRANSPARENT
-	item_swatch.set_anchors_preset(Control.PRESET_CENTER)
-	item_swatch.offset_left = -11; item_swatch.offset_right = 11
-	item_swatch.offset_top  = -9; item_swatch.offset_bottom = 9
-	item_swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.add_child(item_swatch)
+	# Item icon (TextureRect; GameData.load_texture uses icon.svg fallback)
+	var item_icon := TextureRect.new()
+	item_icon.name = "ItemSwatch"
+	item_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	item_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	item_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	item_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrapper.add_child(item_icon)
 
 	# Count label (bottom-right)
 	var count_label := Label.new()
@@ -501,21 +496,21 @@ func _create_hotbar_slot(vis_row: int, col: int) -> Control:
 	count_label.add_theme_font_size_override("font_size", 10)
 	count_label.add_theme_color_override("font_color", Color.WHITE)
 	count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.add_child(count_label)
+	wrapper.add_child(count_label)
 
 	# Click → select row/col; right-click → build mode
-	slot.gui_input.connect(_on_hotbar_slot_input.bind(vis_row, col))
+	wrapper.gui_input.connect(_on_hotbar_slot_input.bind(vis_row, col))
 
 	## Accept inv_item drops from InventoryUI drag-and-drop
 	var vis_row_cap: int = vis_row
 	var col_cap: int = col
-	slot.set_drag_forwarding(
+	wrapper.set_drag_forwarding(
 		func(_pos: Vector2) -> Variant: return null,
 		func(_pos: Vector2, data: Variant) -> bool: return _can_drop_on_hotbar(data),
 		func(_pos: Vector2, data: Variant) -> void: _drop_on_hotbar(data, vis_row_cap, col_cap)
 	)
 
-	return slot
+	return wrapper
 
 func _make_panel() -> ColorRect:
 	var p := ColorRect.new()
@@ -533,33 +528,39 @@ func _connect_signals() -> void:
 	EventBus.show_notification.connect(_on_show_notification)
 	EventBus.build_menu_toggled.connect(_on_build_mode_changed)
 	EventBus.craft_queue_changed.connect(_on_craft_queue_changed)
+	EventBus.hotbar_config_changed.connect(_on_hotbar_config_changed)
 
 func _on_craft_queue_changed(queue: Array) -> void:
 	if _craft_queue_panel:
 		_craft_queue_panel.update_queue(queue)
 		_craft_queue_panel.visible = not queue.is_empty()
-
-func _on_hotbar_scroll(direction: int) -> void:
-	if _player_ref and _player_ref.has_method("scroll_hotbar_rows"):
-		_player_ref.scroll_hotbar_rows(direction)
-		_update_hotbar_display()
+	if _craft_progress_bar:
+		if queue.is_empty():
+			_craft_progress_bar.visible = false
+			_craft_progress_bar.value = 0
+		else:
+			_craft_progress_bar.visible = true
+			var front: Dictionary = queue[0]
+			var prog: float = float(front.get("progress", 0.0))
+			var total: float = float(front.get("time_required", 1.0))
+			if total <= 0.0:
+				total = 1.0
+			_craft_progress_bar.value = clampf(prog / total * 100.0, 0.0, 100.0)
 
 func _on_hotbar_slot_input(event: InputEvent, vis_row: int, col: int) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		get_viewport().set_input_as_handled()  ## Prevent click passing through to game world
+		get_viewport().set_input_as_handled()
 		if not _player_ref:
 			return
-		var player_row: int = _player_ref.hotbar_row_scroll + vis_row
+		var player_row: int = _player_ref.hotbar_slot_mapping[vis_row] if vis_row < _player_ref.hotbar_slot_mapping.size() else vis_row
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			## LMB: make this row active, select the column; enter build mode if building
-			_player_ref.set_hotbar_active_row(player_row)
+			_player_ref.set_hotbar_active_slot(vis_row)
 			_player_ref.selected_slot = col
 			_update_hotbar_display()
 			var lmb_item = _player_ref.get_hotbar_item(player_row, col)
 			if lmb_item is String and lmb_item != "" and GameData.is_building(lmb_item):
 				_player_ref.enter_build_mode_for(lmb_item)
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			## RMB: if slot has a building, enter build mode
 			var item_id = _player_ref.get_hotbar_item(player_row, col)
 			if item_id is String and item_id != "":
 				_player_ref.enter_build_mode_for(item_id)
@@ -621,7 +622,7 @@ func _can_drop_on_hotbar(data: Variant) -> bool:
 func _drop_on_hotbar(data: Variant, vis_row: int, col: int) -> void:
 	if not _can_drop_on_hotbar(data) or not _player_ref:
 		return
-	var player_row: int = _player_ref.hotbar_row_scroll + vis_row
+	var player_row: int = _player_ref.hotbar_slot_mapping[vis_row] if vis_row < _player_ref.hotbar_slot_mapping.size() else vis_row
 	var item_id: String = data.get("item_id", "")
 	_player_ref.assign_hotbar(player_row, col, item_id)
 	_update_hotbar_display()
@@ -630,58 +631,50 @@ func _update_hotbar_display() -> void:
 	if not _player_ref:
 		return
 
-	var scroll: int   = _player_ref.hotbar_row_scroll
-	var active: int   = _player_ref.hotbar_active_row
-	var sel_col: int  = _player_ref.selected_slot
+	var mapping: Array = _player_ref.hotbar_slot_mapping
+	var active_row: int = _player_ref.hotbar_active_row
+	var active_slot: int = _player_ref.hotbar_active_slot
+	var sel_col: int = _player_ref.selected_slot
 
-	# Tint for active vs. inactive rows
-	var COLOR_ACTIVE_ROW   := Color(0.90, 0.60, 0.08, 0.30)  # Amber tint
-	var COLOR_INACTIVE_ROW := Color(0.0, 0.0, 0.0, 0.0)
-
-	for vis_r in HOTBAR_ROWS_VIS:
-		var player_row: int = scroll + vis_r
+	for vis_r in range(mini(mapping.size(), _hotbar_slots.size() / HOTBAR_COLS)):
+		var player_row: int = mapping[vis_r] if vis_r < mapping.size() else vis_r
 		for c in HOTBAR_COLS:
 			var slot_idx: int = vis_r * HOTBAR_COLS + c
 			if slot_idx >= _hotbar_slots.size():
 				break
-			var slot: Panel = _hotbar_slots[slot_idx]
+			var slot: Control = _hotbar_slots[slot_idx]
 
 			var item_id = _player_ref.get_hotbar_item(player_row, c)
 			var item_name: String = str(item_id) if item_id != null else ""
 			var count: int = _player_inventory.get(item_name, 0) if item_name != "" else 0
 			var item_def: Dictionary = GameData.get_item(item_name) if item_name != "" else {}
 
-			# Swatch color
-			var swatch: ColorRect = slot.get_node_or_null("ItemSwatch")
-			if swatch:
-				if item_name != "":
-					swatch.color = item_def.get("color", Color(0.4, 0.4, 0.5))
-				else:
-					swatch.color = Color.TRANSPARENT
+			# Item icon (icon.svg fallback when no item icon)
+			var icon_rect: TextureRect = slot.get_node_or_null("ItemSwatch")
+			if icon_rect:
+				icon_rect.texture = GameData.load_texture(
+					item_def.get("icon", ""), item_def.get("icon_fallback", "")) if item_name != "" else null
 
 			# Count label
 			var lbl: Label = slot.get_node_or_null("CountLabel")
 			if lbl:
 				lbl.text = str(count) if (item_name != "" and count > 1) else ""
 
-			# Border highlighting
-			var is_active_slot := (player_row == active and c == sel_col)
+			# Border highlighting (active slot = selected cell, active row = row with selection)
+			var is_active_slot := (vis_r == active_slot and c == sel_col)
 			var style := slot.get_theme_stylebox("panel") as StyleBoxFlat
 			if style:
 				if is_active_slot:
 					style.border_color = Color(0.90, 0.60, 0.08)
-					style.border_width_left = 2; style.border_width_right = 2
-					style.border_width_top = 2;  style.border_width_bottom = 2
+					style.set_border_width_all(2)
 					style.bg_color = Color(0.12, 0.10, 0.04)
-				elif player_row == active:
+				elif vis_r == active_slot:
 					style.border_color = Color(0.60, 0.42, 0.08)
-					style.border_width_left = 1; style.border_width_right = 1
-					style.border_width_top = 1;  style.border_width_bottom = 1
+					style.set_border_width_all(1)
 					style.bg_color = Color(0.09, 0.09, 0.06)
 				else:
 					style.border_color = Color(0.20, 0.22, 0.30)
-					style.border_width_left = 1; style.border_width_right = 1
-					style.border_width_top = 1;  style.border_width_bottom = 1
+					style.set_border_width_all(1)
 					style.bg_color = Color(0.06, 0.08, 0.12)
 
 func _update_time_display() -> void:
@@ -738,6 +731,8 @@ func set_minimap_refs(player: Node2D, chunk_manager: ChunkManager) -> void:
 	if _minimap_canvas:
 		_minimap_canvas.player = player
 		_minimap_canvas.chunk_manager = chunk_manager
+	var vis_count: int = player.hotbar_visible_count if player.get("hotbar_visible_count") else 1
+	_build_hotbar_section(vis_count)
 	_update_hotbar_display()
 
 # ─────────────────────────────────────────────
@@ -981,41 +976,32 @@ class _MinimapMarker extends Control:
 # ─────────────────────────────────────────────
 
 class _CraftQueuePanel extends Control:
-	## Shows up to 6 queued craft items.
-	## The front item shows an animated progress bar.
+	## Rows live inside CraftQueuePanel/QueueRows (VBoxContainer, alignment=END).
+	## VBox pushes visible rows to the bottom, so the currently crafting item
+	## (queue[0]) is always at the bottom, right above the scene ProgressBar.
 
 	const MAX_VISIBLE := 6
 	const ROW_H       := 30
-	const C_BG        := Color(0.05, 0.07, 0.12, 0.90)
-	const C_BORDER    := Color(0.20, 0.75, 0.45, 1.00)
-	const C_FILL      := Color(0.20, 0.75, 0.45, 1.00)
-	const C_TEXT      := Color(0.88, 0.85, 0.78, 1.00)
-	const C_DIM       := Color(0.55, 0.55, 0.60, 1.00)
+	const C_BG     := Color(0.05, 0.07, 0.12, 0.90)
+	const C_BORDER := Color(0.20, 0.75, 0.45, 1.00)
+	const C_TEXT   := Color(0.88, 0.85, 0.78, 1.00)
+	const C_DIM    := Color(0.55, 0.55, 0.60, 1.00)
 
 	var _rows: Array = []
+	var _vbox: VBoxContainer = null
 
 	func _ready() -> void:
-		## Hint label (shown on hover)
-		var _hint := Label.new()
-		_hint.text = "Right-click to cancel"
-		_hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.65, 0.7))
-		_hint.add_theme_font_size_override("font_size", 9)
-		_hint.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		_hint.offset_left = -130; _hint.offset_right = -4
-		_hint.offset_top = -14; _hint.offset_bottom = 0
-		_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_hint)
+		_vbox = get_parent().get_node("QueueRows")
 		for i in MAX_VISIBLE:
 			var row := _make_row(i)
 			_rows.append(row)
-			add_child(row)
+			_vbox.add_child(row)
 
-	func _make_row(idx: int) -> Control:
+	func _make_row(_idx: int) -> Control:
 		var row := Control.new()
-		row.set_anchors_preset(Control.PRESET_TOP_WIDE)
-		row.offset_top    = idx * (ROW_H + 2)
-		row.offset_bottom = idx * (ROW_H + 2) + ROW_H
-		row.mouse_filter  = Control.MOUSE_FILTER_STOP  ## Must stop to receive RMB
+		row.custom_minimum_size = Vector2(0, ROW_H)
+		row.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.visible = false
 
 		var bg := ColorRect.new()
 		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1031,24 +1017,10 @@ class _CraftQueuePanel extends Control:
 		accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(accent)
 
-		var pbar := ProgressBar.new()
-		pbar.set_anchors_preset(Control.PRESET_FULL_RECT)
-		pbar.offset_left = 3
-		pbar.min_value = 0.0; pbar.max_value = 1.0; pbar.value = 0.0
-		pbar.show_percentage = false
-		pbar.name = "PBar"
-		pbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fill_sty := StyleBoxFlat.new()
-		fill_sty.bg_color = Color(C_FILL.r, C_FILL.g, C_FILL.b, 0.25)
-		pbar.add_theme_stylebox_override("fill", fill_sty)
-		var bg_sty := StyleBoxFlat.new()
-		bg_sty.bg_color = Color.TRANSPARENT
-		pbar.add_theme_stylebox_override("background", bg_sty)
-		row.add_child(pbar)
-
 		var lbl := Label.new()
 		lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-		lbl.offset_left = 8; lbl.offset_right = -6
+		lbl.offset_left = 8
+		lbl.offset_right = -6
 		lbl.add_theme_font_size_override("font_size", 13)
 		lbl.add_theme_color_override("font_color", C_TEXT)
 		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1056,42 +1028,42 @@ class _CraftQueuePanel extends Control:
 		lbl.name = "Label"
 		row.add_child(lbl)
 
-		## Right-click to cancel this item (and its batch siblings)
-		var idx_cap: int = idx
 		row.gui_input.connect(func(ev: InputEvent) -> void:
 			if ev is InputEventMouseButton \
 					and ev.button_index == MOUSE_BUTTON_RIGHT \
 					and ev.pressed:
 				get_viewport().set_input_as_handled()
-				EventBus.craft_cancel_requested.emit(idx_cap)
+				var qi: int = row.get_meta("queue_index", -1)
+				if ev.shift_pressed:
+					EventBus.craft_cancel_requested.emit(-1)
+				else:
+					EventBus.craft_cancel_requested.emit(qi)
 		)
 		return row
 
 	func update_queue(queue: Array) -> void:
+		var visible_count: int = mini(queue.size(), MAX_VISIBLE)
 		for i in MAX_VISIBLE:
 			var row: Control = _rows[i]
-			if i >= queue.size():
+			if i >= visible_count:
 				row.visible = false
 				continue
 			row.visible = true
-			var entry: Dictionary = queue[i]
-			var prog: float  = entry.get("progress", 0.0)
-			var total: float = entry.get("time_required", 1.0)
-			var label: String = entry.get("label", "?")
-			var count: int    = entry.get("count", 1)
+			## VBox row 0 = top of group = last queue item; bottom row = queue[0]
+			var qi: int = visible_count - 1 - i
+			row.set_meta("queue_index", qi)
+			var entry: Dictionary = queue[qi]
+			var label_str: String = str(entry.get("label", "?"))
+			var count: int = int(entry.get("count", 1))
+			var display_count: int = maxi(1, count)
 
 			var lbl: Label = row.get_node_or_null("Label")
 			if lbl:
-				var _consumed: bool = entry.get("consumed", false)
-				var _prefix: String
-				if i == 0:
-					_prefix = "⚙ " if _consumed else "⏳ "
+				var consumed: bool = entry.get("consumed", false)
+				var prefix: String
+				if qi == 0:
+					prefix = "⚙ " if consumed else "⏳ "
 				else:
-					_prefix = "  "
-				lbl.text = _prefix + "%s ×%d" % [label, count]
-				lbl.add_theme_color_override("font_color", C_TEXT if i == 0 else C_DIM)
-
-			var pbar: ProgressBar = row.get_node_or_null("PBar")
-			if pbar:
-				pbar.visible = (i == 0)
-				pbar.value = prog / total if total > 0 else 0.0
+					prefix = "  "
+				lbl.text = prefix + "%s ×%d" % [label_str, display_count]
+				lbl.add_theme_color_override("font_color", C_TEXT if qi == 0 else C_DIM)

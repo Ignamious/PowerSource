@@ -55,30 +55,54 @@ const COLOR_DIM := Color(0.50, 0.48, 0.42)
 
 ## Legend entries: [display_name, color]
 const LEGEND_ENTRIES := [
-	["Deep Water",    Color(0.05, 0.15, 0.35)],
-	["Shallow Water", Color(0.15, 0.38, 0.65)],
-	["Sand",          Color(0.78, 0.72, 0.52)],
-	["Grass",         Color(0.24, 0.48, 0.22)],
-	["Forest",        Color(0.12, 0.32, 0.10)],
-	["Stone",         Color(0.48, 0.48, 0.46)],
-	["Mountain",      Color(0.72, 0.72, 0.70)],
-	["Iron Ore",      Color(0.75, 0.40, 0.15)],
-	["Copper Ore",    Color(0.88, 0.55, 0.18)],
-	["Coal",          Color(0.08, 0.07, 0.06)],
-	["Silver (Rare)", Color(0.80, 0.80, 0.88)],
-	["Gold (V.Rare)", Color(0.98, 0.85, 0.05)],
-	["Oil",           Color(0.08, 0.05, 0.08)],
+	["Deep Water",      Color(0.05, 0.15, 0.35)],
+	["Shallow Water",   Color(0.15, 0.38, 0.65)],
+	["Shoreline",       Color(0.55, 0.50, 0.38)],
+	["Beach",           Color(0.90, 0.85, 0.65)],
+	["Sand",            Color(0.78, 0.72, 0.52)],
+	["Desert",          Color(0.85, 0.75, 0.45)],
+	["Dirt",            Color(0.48, 0.35, 0.20)],
+	["Grass",           Color(0.24, 0.48, 0.22)],
+	["Swamp",           Color(0.22, 0.32, 0.18)],
+	["Barren Plains",   Color(0.62, 0.58, 0.42)],
+	["Verdant Plains",  Color(0.45, 0.60, 0.30)],
+	["Lush Plains",     Color(0.30, 0.55, 0.20)],
+	["Iron Ore",        Color(0.75, 0.40, 0.15)],
+	["Copper Ore",      Color(0.88, 0.55, 0.18)],
+	["Coal",            Color(0.08, 0.07, 0.06)],
+	["Silver (Rare)",   Color(0.80, 0.80, 0.88)],
+	["Gold (V.Rare)",   Color(0.98, 0.85, 0.05)],
+	["Oil",             Color(0.08, 0.05, 0.08)],
+	["Thorium (Rare)",  Color(0.40, 0.65, 0.40)],
+	["Uranium (V.Rare)",Color(0.25, 0.90, 0.25)],
 ]
+
+## Preset definitions
+const PRESETS := {
+	"normal":         {"label": "Normal",          "moisture": 50, "resource_spacing": 100, "richness": 100},
+	"mass_transit":   {"label": "Mass Transit",    "moisture": 50, "resource_spacing": 150, "richness": 125},
+	"chaos":          {"label": "Chaos",           "moisture": 50, "resource_spacing": 100, "richness": 100},
+	"island_hopping": {"label": "Island Hopping",  "moisture": 80, "resource_spacing": 100, "richness": 100},
+}
 
 # ─────────────────────────────────────────────
 # NODE REFERENCES
 # ─────────────────────────────────────────────
 
 var _seed_input: LineEdit = null
+var _game_name_input: LineEdit = null
 var _preview_texture_rect: TextureRect = null
 var _loading_label: Label = null
 var _play_button: Button = null
 var _seed_info_label: Label = null
+var _moisture_slider: HSlider = null
+var _moisture_label: Label = null
+var _spacing_slider: HSlider = null
+var _spacing_label: Label = null
+var _richness_slider: HSlider = null
+var _richness_label: Label = null
+var _preset_buttons: Dictionary = {}
+var _current_preset: String = "normal"
 
 # ─────────────────────────────────────────────
 # STATE
@@ -243,6 +267,68 @@ func _build_ui() -> void:
 	left_vbox.add_child(_seed_info_label)
 
 	# Divider
+	left_vbox.add_child(_make_divider())
+
+	# ── GAME NAME ─────────────────────────────────────────────
+	_add_section_header(left_vbox, "GAME NAME")
+
+	_game_name_input = LineEdit.new()
+	_game_name_input.placeholder_text = "My Game"
+	_game_name_input.max_length = 64
+	_game_name_input.custom_minimum_size = Vector2(0, 36)
+	_game_name_input.add_theme_font_size_override("font_size", 15)
+	_style_line_edit(_game_name_input)
+	left_vbox.add_child(_game_name_input)
+
+	left_vbox.add_child(_make_divider())
+
+	# ── PRESETS ───────────────────────────────────────────────
+	_add_section_header(left_vbox, "PRESETS")
+
+	var preset_row := HBoxContainer.new()
+	preset_row.add_theme_constant_override("separation", 6)
+	left_vbox.add_child(preset_row)
+
+	for preset_id in PRESETS:
+		var pdef: Dictionary = PRESETS[preset_id]
+		var btn := Button.new()
+		btn.text = pdef["label"]
+		btn.toggle_mode = true
+		btn.button_pressed = (preset_id == "normal")
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.custom_minimum_size = Vector2(0, 28)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_style_secondary_button(btn)
+		btn.pressed.connect(_on_preset_selected.bind(preset_id))
+		preset_row.add_child(btn)
+		_preset_buttons[preset_id] = btn
+
+	left_vbox.add_child(_make_divider())
+
+	# ── WORLD SETTINGS ────────────────────────────────────────
+	_add_section_header(left_vbox, "WORLD SETTINGS")
+
+	# Moisture slider
+	var moisture_row := _make_slider_row("Moisture:", 0, 80, 50)
+	_moisture_slider = moisture_row[0]
+	_moisture_label = moisture_row[1]
+	_moisture_slider.value_changed.connect(_on_moisture_changed)
+	left_vbox.add_child(moisture_row[2])
+
+	# Resource Spacing slider
+	var spacing_row := _make_slider_row("Spacing:", 50, 200, 100)
+	_spacing_slider = spacing_row[0]
+	_spacing_label = spacing_row[1]
+	_spacing_slider.value_changed.connect(_on_spacing_changed)
+	left_vbox.add_child(spacing_row[2])
+
+	# Richness slider
+	var richness_row := _make_slider_row("Richness:", 50, 200, 100)
+	_richness_slider = richness_row[0]
+	_richness_label = richness_row[1]
+	_richness_slider.value_changed.connect(_on_richness_changed)
+	left_vbox.add_child(richness_row[2])
+
 	left_vbox.add_child(_make_divider())
 
 	# ── LEGEND ────────────────────────────────────────────────
@@ -497,6 +583,80 @@ func _style_play_button(btn: Button) -> void:
 	btn.add_theme_color_override("font_color", Color.WHITE)
 	btn.add_theme_color_override("font_hover_color", COLOR_ACCENT2)
 
+func _make_slider_row(label_text: String, min_val: float, max_val: float, default_val: float) -> Array:
+	var container := VBoxContainer.new()
+	container.add_theme_constant_override("separation", 2)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
+	container.add_child(header)
+
+	var lbl := Label.new()
+	lbl.text = label_text
+	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.add_theme_color_override("font_color", COLOR_TEXT)
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(lbl)
+
+	var val_lbl := Label.new()
+	val_lbl.text = "%d" % int(default_val)
+	val_lbl.add_theme_font_size_override("font_size", 13)
+	val_lbl.add_theme_color_override("font_color", COLOR_ACCENT)
+	val_lbl.custom_minimum_size = Vector2(40, 0)
+	val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	header.add_child(val_lbl)
+
+	var slider := HSlider.new()
+	slider.min_value = min_val
+	slider.max_value = max_val
+	slider.value = default_val
+	slider.step = 1.0
+	slider.custom_minimum_size = Vector2(0, 20)
+	container.add_child(slider)
+
+	return [slider, val_lbl, container]
+
+func _on_preset_selected(preset_id: String) -> void:
+	_current_preset = preset_id
+	for pid in _preset_buttons:
+		_preset_buttons[pid].button_pressed = (pid == preset_id)
+
+	var pdef: Dictionary = PRESETS.get(preset_id, {})
+	var is_custom := (preset_id == "normal")
+
+	if _moisture_slider:
+		_moisture_slider.value = pdef.get("moisture", 50)
+		_moisture_slider.editable = is_custom
+	if _spacing_slider:
+		_spacing_slider.value = pdef.get("resource_spacing", 100)
+		_spacing_slider.editable = is_custom
+	if _richness_slider:
+		_richness_slider.value = pdef.get("richness", 100)
+		_richness_slider.editable = is_custom
+
+	_schedule_preview_update()
+
+func _on_moisture_changed(val: float) -> void:
+	if _moisture_label:
+		_moisture_label.text = "%d" % int(val)
+	_schedule_preview_update()
+
+func _on_spacing_changed(val: float) -> void:
+	if _spacing_label:
+		_spacing_label.text = "%d%%" % int(val)
+
+func _on_richness_changed(val: float) -> void:
+	if _richness_label:
+		_richness_label.text = "%d%%" % int(val)
+
+func _get_world_config() -> Dictionary:
+	return {
+		"moisture": int(_moisture_slider.value) if _moisture_slider else 50,
+		"resource_spacing": int(_spacing_slider.value) if _spacing_slider else 100,
+		"richness": int(_richness_slider.value) if _richness_slider else 100,
+		"preset": _current_preset,
+	}
+
 # ─────────────────────────────────────────────
 # SEED MANAGEMENT
 # ─────────────────────────────────────────────
@@ -565,18 +725,14 @@ func _request_preview_update() -> void:
 	# Start worker thread for generation
 	# IMPORTANT: WorldGenerator is RefCounted (not a Node),
 	# so it's safe to create in a thread.
+	var config := _get_world_config()
 	_preview_thread = Thread.new()
-	_preview_thread.start(_generate_preview_threaded.bind(seed))
+	_preview_thread.start(_generate_preview_threaded.bind(seed, config))
 
-## Runs in a worker thread - generates the preview image
-func _generate_preview_threaded(seed: String) -> void:
-	# Create generator and generate preview
+func _generate_preview_threaded(seed: String, config: Dictionary) -> void:
 	var generator := WorldGenerator.new()
-	generator.initialize(seed)
+	generator.initialize(seed, config)
 	var image := generator.generate_preview_image(PREVIEW_CHUNKS)
-
-	# Pass result back to main thread using call_deferred
-	# (UI can only be touched from the main thread!)
 	call_deferred("_on_preview_generated", image, seed)
 
 ## Called on main thread when preview generation is done
@@ -641,18 +797,22 @@ func _on_play_pressed() -> void:
 	if seed.is_empty():
 		seed = "DEFAULT"
 
-	# If preview thread is running, wait and disable button briefly
 	if _generating:
 		_play_button.disabled = true
-		# Wait for thread to finish, then start
 		await get_tree().create_timer(0.1).timeout
 		if _preview_thread:
 			_preview_thread.wait_to_finish()
 			_preview_thread = null
 		_play_button.disabled = false
 
-	# Start the game!
-	get_node("/root/Main").start_new_game(seed)
+	var config := _get_world_config()
+	var game_name := ""
+	if _game_name_input:
+		game_name = _game_name_input.text.strip_edges()
+	if not game_name.is_empty():
+		config["game_name"] = game_name
+
+	get_node("/root/Main").start_new_game(seed, config)
 
 func _on_back_pressed() -> void:
 	# Clean up thread if running

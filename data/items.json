@@ -450,7 +450,7 @@
 	"description": "Copper wire for electrical connections.",
 	"placeable": false,
 	"hand_craftable": true,
-	"craft_time": 0.5,
+	"craft_time": 1,
 	"recipe": {
 	  "inputs": {
 		"copper_plate": 1
@@ -504,7 +504,7 @@
 	"description": "Precision gear. Used in most mechanical buildings.",
 	"placeable": false,
 	"hand_craftable": true,
-	"craft_time": 0.5,
+	"craft_time": 1.5,
 	"recipe": {
 	  "inputs": {
 		"iron_plate": 2
@@ -927,20 +927,21 @@
 	"row": 3,
 	"col": 3
   },
-  "_comment_power_cells": "Power cells: uncharged versions are crafted, charged versions come from charger buildings.",
-  "mini_power_cell_empty": {
-	"name": "Mini Power Cell (Empty)",
+  "_comment_power_cells": "Power cells are rechargeable batteries. stack_size=1, each tracks its own charge. Craft at 0 charge, recharge in a charger building.",
+  "mini_power_cell": {
+	"name": "Mini Power Cell",
 	"category": "POWER",
-	"stack_size": 20,
+	"stack_size": 1,
 	"color": [
-	  0.38,
-	  0.38,
-	  0.45
+	  0.2,
+	  0.9,
+	  0.5
 	],
-	"icon": "res://assets/icons/items/mini_power_cell_empty.png",
+	"icon": "res://assets/icons/items/mini_power_cell.png",
 	"icon_fallback": "res://assets/icons/generic_component.png",
-	"description": "Empty mini power cell. Insert into a Wind Generator to charge it. Each cell holds 50 kJ.",
-	"cell_energy": 0,
+	"description": "Rechargeable mini power cell (50 kJ capacity). Insert into buildings to power them.",
+	"cell_capacity": 50000,
+	"is_power_cell": true,
 	"placeable": false,
 	"hand_craftable": true,
 	"craft_time": 5.0,
@@ -950,58 +951,17 @@
 		"copper_plate": 1
 	  },
 	  "outputs": {
-		"mini_power_cell_empty": 1
+		"mini_power_cell": 1
 	  }
 	},
 	"craft_tab": "Items",
 	"row": 2,
 	"col": 4
   },
-  "mini_power_cell": {
-	"name": "Mini Power Cell",
-	"category": "POWER",
-	"stack_size": 20,
-	"color": [
-	  0.2,
-	  0.9,
-	  0.5
-	],
-	"icon": "res://assets/icons/items/mini_power_cell.png",
-	"icon_fallback": "res://assets/icons/generic_component.png",
-	"description": "Fully charged mini power cell. Provides 50 kJ. Insert into a Mining Drill or Assembler.",
-	"cell_energy": 50000,
-	"is_power_cell": true,
-	"placeable": false,
-	"hand_craftable": false,
-	"craft_time": 0.0,
-	"recipe": null,
-	"row": 99,
-	"col": 99
-  },
-  "small_power_cell_empty": {
-	"name": "Small Power Cell (Empty)",
-	"category": "POWER",
-	"stack_size": 10,
-	"color": [
-	  0.3,
-	  0.3,
-	  0.5
-	],
-	"icon": "res://assets/icons/items/small_power_cell_empty.png",
-	"icon_fallback": "res://assets/icons/generic_component.png",
-	"description": "Empty small power cell. Holds 200 kJ when charged.",
-	"cell_energy": 0,
-	"placeable": false,
-	"hand_craftable": false,
-	"craft_time": 0.0,
-	"recipe": null,
-	"row": 99,
-	"col": 99
-  },
   "small_power_cell": {
 	"name": "Small Power Cell",
 	"category": "POWER",
-	"stack_size": 10,
+	"stack_size": 1,
 	"color": [
 	  0.15,
 	  0.85,
@@ -1009,40 +969,29 @@
 	],
 	"icon": "res://assets/icons/items/small_power_cell.png",
 	"icon_fallback": "res://assets/icons/generic_component.png",
-	"description": "Fully charged small power cell. Provides 200 kJ to buildings.",
-	"cell_energy": 200000,
+	"description": "Rechargeable small power cell (200 kJ capacity). Insert into buildings to power them.",
+	"cell_capacity": 200000,
 	"is_power_cell": true,
 	"placeable": false,
 	"hand_craftable": false,
-	"craft_time": 0.0,
-	"recipe": null,
-	"row": 99,
-	"col": 99
-  },
-  "medium_power_cell_empty": {
-	"name": "Medium Power Cell (Empty)",
-	"category": "POWER",
-	"stack_size": 5,
-	"color": [
-	  0.28,
-	  0.28,
-	  0.55
-	],
-	"icon": "res://assets/icons/items/medium_power_cell_empty.png",
-	"icon_fallback": "res://assets/icons/generic_component.png",
-	"description": "Empty medium power cell. Holds 1 MJ when charged.",
-	"cell_energy": 0,
-	"placeable": false,
-	"hand_craftable": false,
-	"craft_time": 0.0,
-	"recipe": null,
+	"craft_time": 8.0,
+	"recipe": {
+	  "inputs": {
+		"iron_plate": 4,
+		"copper_plate": 2,
+		"circuit_board": 1
+	  },
+	  "outputs": {
+		"small_power_cell": 1
+	  }
+	},
 	"row": 99,
 	"col": 99
   },
   "medium_power_cell": {
 	"name": "Medium Power Cell",
 	"category": "POWER",
-	"stack_size": 5,
+	"stack_size": 1,
 	"color": [
 	  0.1,
 	  0.8,
@@ -1050,13 +999,22 @@
 	],
 	"icon": "res://assets/icons/items/medium_power_cell.png",
 	"icon_fallback": "res://assets/icons/generic_component.png",
-	"description": "Fully charged medium power cell. Provides 1 MJ to buildings.",
-	"cell_energy": 1000000,
+	"description": "Rechargeable medium power cell (1 MJ capacity). Insert into buildings to power them.",
+	"cell_capacity": 1000000,
 	"is_power_cell": true,
 	"placeable": false,
 	"hand_craftable": false,
-	"craft_time": 0.0,
-	"recipe": null,
+	"craft_time": 12.0,
+	"recipe": {
+	  "inputs": {
+		"steel_plate": 4,
+		"copper_plate": 3,
+		"circuit_board": 2
+	  },
+	  "outputs": {
+		"medium_power_cell": 1
+	  }
+	},
 	"row": 99,
 	"col": 99
   }

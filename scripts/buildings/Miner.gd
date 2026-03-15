@@ -192,12 +192,14 @@ class _MinerDrawNode extends Node2D:
 		## Center hub
 		draw_circle(Vector2(cx, cy), 8, drill_color)
 
-		## ── Resource item color swatch (top-left) ──
+		## ── Resource item icon (top-left; icon.svg fallback when no icon) ──
 		if not miner._produces_item.is_empty():
 			var item_def: Dictionary = GameData.get_item(miner._produces_item)
-			var item_color: Color = item_def.get("color", Color(0.5, 0.5, 0.5))
-			draw_rect(Rect2(6, 6, 18, 18), item_color)
-			draw_rect(Rect2(6, 6, 18, 18), Color.WHITE, false)
+			var item_tex: Texture2D = GameData.load_texture(
+				item_def.get("icon", ""), item_def.get("icon_fallback", ""))
+			if item_tex:
+				draw_texture_rect(item_tex, Rect2(6, 6, 18, 18), false)
+				draw_rect(Rect2(6, 6, 18, 18), Color(1, 1, 1, 0.4), false)
 
 		## ── Status indicator (top-right) ──
 		if exhausted:

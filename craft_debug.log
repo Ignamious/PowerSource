@@ -1,0 +1,318 @@
+{"data":{"finish_tick":1404,"recipe_id":"stone_brick","start_tick":1224,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":16349}
+{"data":{"current_tick":1404,"finish_tick":1404,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17846}
+{"data":{"current_tick":1584,"finish_tick":1584,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19348}
+{"data":{"finish_tick":2724,"recipe_id":"stone_brick","start_tick":2544,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":26869}
+{"data":{"current_tick":2724,"finish_tick":2724,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":28365}
+{"data":{"current_tick":2904,"finish_tick":2904,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":29874}
+{"data":{"finish_tick":1476,"recipe_id":"stone_brick","start_tick":1296,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":16046}
+{"data":{"current_tick":1476,"finish_tick":1476,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17542}
+{"data":{"current_tick":1656,"finish_tick":1656,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19045}
+{"data":{"finish_tick":612,"recipe_id":"stone_brick","start_tick":432,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":7355}
+{"data":{"current_tick":612,"finish_tick":612,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":8858}
+{"data":{"current_tick":792,"finish_tick":792,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":10356}
+{"data":{"finish_tick":1092,"recipe_id":"wood_plank","start_tick":972,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":12369}
+{"data":{"current_tick":1092,"finish_tick":1092,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":13359}
+{"data":{"finish_tick":2148,"recipe_id":"stone_brick","start_tick":1968,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":20661}
+{"data":{"current_tick":2148,"finish_tick":2148,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":22158}
+{"data":{"current_tick":2328,"finish_tick":2328,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":23666}
+{"data":{"finish_tick":4344,"recipe_id":"stone_brick","start_tick":4164,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":39810}
+{"data":{"current_tick":4344,"finish_tick":4344,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":41294}
+{"data":{"current_tick":4524,"finish_tick":4524,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":42796}
+{"data":{"current_tick":4704,"finish_tick":4704,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":44294}
+{"data":{"current_tick":4884,"finish_tick":4884,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":45796}
+{"data":{"finish_tick":5016,"recipe_id":"wood_plank","start_tick":4896,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":45898}
+{"data":{"current_tick":5016,"finish_tick":5016,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":46893}
+{"data":{"current_tick":5136,"finish_tick":5136,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":47894}
+{"data":{"finish_tick":5748,"recipe_id":"stone_smelter","start_tick":5148,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":48004}
+{"data":{"current_tick":5748,"finish_tick":5748,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":52997}
+{"data":{"finish_tick":1429,"recipe_id":"stone_brick","start_tick":1249,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":14351}
+{"data":{"current_tick":1430,"finish_tick":1429,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15843}
+{"data":{"current_tick":1621,"finish_tick":1610,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17450}
+{"data":{"current_tick":1814,"finish_tick":1801,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19051}
+{"data":{"current_tick":1994,"finish_tick":1994,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":20549}
+{"data":{"finish_tick":2125,"recipe_id":"wood_plank","start_tick":2005,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":20651}
+{"data":{"current_tick":2137,"finish_tick":2125,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":21740}
+{"data":{"current_tick":2269,"finish_tick":2257,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":22833}
+{"data":{"finish_tick":2880,"recipe_id":"stone_smelter","start_tick":2280,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":22938}
+{"data":{"current_tick":2881,"finish_tick":2880,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":27937}
+{"data":{"finish_tick":986,"recipe_id":"stone_brick","start_tick":806,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":15252}
+{"data":{"current_tick":997,"finish_tick":986,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":16839}
+{"data":{"current_tick":1178,"finish_tick":1177,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":18343}
+{"data":{"current_tick":1358,"finish_tick":1358,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19837}
+{"data":{"current_tick":1548,"finish_tick":1538,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":21432}
+{"data":{"finish_tick":1682,"recipe_id":"wood_plank","start_tick":1562,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":21561}
+{"data":{"current_tick":1693,"finish_tick":1682,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":22639}
+{"data":{"current_tick":1826,"finish_tick":1813,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":23754}
+{"data":{"finish_tick":2438,"recipe_id":"stone_smelter","start_tick":1838,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":23862}
+{"data":{"current_tick":2448,"finish_tick":2438,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":28933}
+{"data":{"finish_tick":1153,"recipe_id":"stone_brick","start_tick":973,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":12428}
+{"data":{"current_tick":1153,"finish_tick":1153,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13921}
+{"data":{"current_tick":1333,"finish_tick":1333,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15418}
+{"data":{"current_tick":1513,"finish_tick":1513,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":16918}
+{"data":{"current_tick":1693,"finish_tick":1693,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":18413}
+{"data":{"finish_tick":1824,"recipe_id":"wood_plank","start_tick":1704,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":18513}
+{"data":{"current_tick":1824,"finish_tick":1824,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":19508}
+{"data":{"current_tick":1944,"finish_tick":1944,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":20505}
+{"data":{"finish_tick":2557,"recipe_id":"stone_smelter","start_tick":1957,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":20629}
+{"data":{"current_tick":2557,"finish_tick":2557,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":25625}
+{"data":{"finish_tick":996,"recipe_id":"stone_brick","start_tick":816,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":11798}
+{"data":{"current_tick":996,"finish_tick":996,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13290}
+{"data":{"finish_tick":1716,"recipe_id":"stone_brick","start_tick":1536,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":18051}
+{"data":{"current_tick":1718,"finish_tick":1716,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19558}
+{"data":{"current_tick":1898,"finish_tick":1898,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":21064}
+{"data":{"current_tick":2089,"finish_tick":2078,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":22647}
+{"data":{"current_tick":2282,"finish_tick":2269,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":24261}
+{"data":{"finish_tick":2413,"recipe_id":"wood_plank","start_tick":2293,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":24363}
+{"data":{"current_tick":2414,"finish_tick":2413,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":25355}
+{"data":{"current_tick":2544,"finish_tick":2534,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":26437}
+{"data":{"finish_tick":3158,"recipe_id":"stone_smelter","start_tick":2558,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":26568}
+{"data":{"current_tick":3170,"finish_tick":3158,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":31651}
+{"data":{"finish_tick":949,"recipe_id":"stone_brick","start_tick":769,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":11723}
+{"data":{"current_tick":950,"finish_tick":949,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13216}
+{"data":{"current_tick":1130,"finish_tick":1130,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":14702}
+{"data":{"current_tick":1310,"finish_tick":1310,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":16210}
+{"data":{"current_tick":1490,"finish_tick":1490,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17715}
+{"data":{"finish_tick":1621,"recipe_id":"wood_plank","start_tick":1501,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":17810}
+{"data":{"current_tick":1621,"finish_tick":1621,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":18813}
+{"data":{"current_tick":1741,"finish_tick":1741,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":19804}
+{"data":{"finish_tick":2353,"recipe_id":"stone_smelter","start_tick":1753,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":19901}
+{"data":{"current_tick":2353,"finish_tick":2353,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":24896}
+{"data":{"finish_tick":1464,"recipe_id":"stone_brick","start_tick":1284,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":16250}
+{"data":{"current_tick":1464,"finish_tick":1464,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17740}
+{"data":{"current_tick":1644,"finish_tick":1644,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19245}
+{"data":{"current_tick":1824,"finish_tick":1824,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":20740}
+{"data":{"current_tick":2004,"finish_tick":2004,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":22244}
+{"data":{"finish_tick":2136,"recipe_id":"wood_plank","start_tick":2016,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":22344}
+{"data":{"current_tick":2136,"finish_tick":2136,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":23340}
+{"data":{"current_tick":2256,"finish_tick":2256,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":24340}
+{"data":{"finish_tick":2868,"recipe_id":"stone_smelter","start_tick":2268,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":24453}
+{"data":{"current_tick":2868,"finish_tick":2868,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":29443}
+{"data":{"finish_tick":1044,"recipe_id":"stone_brick","start_tick":864,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":10607}
+{"data":{"current_tick":1045,"finish_tick":1044,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":12108}
+{"data":{"current_tick":1238,"finish_tick":1225,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13707}
+{"data":{"current_tick":1429,"finish_tick":1418,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15312}
+{"data":{"current_tick":1621,"finish_tick":1609,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":16912}
+{"data":{"finish_tick":1752,"recipe_id":"wood_plank","start_tick":1632,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":17002}
+{"data":{"current_tick":1752,"finish_tick":1752,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":18001}
+{"data":{"current_tick":1872,"finish_tick":1872,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":19003}
+{"data":{"finish_tick":2485,"recipe_id":"stone_smelter","start_tick":1885,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":19114}
+{"data":{"current_tick":2497,"finish_tick":2485,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":24210}
+{"data":{"finish_tick":1237,"recipe_id":"stone_brick","start_tick":1057,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":13520}
+{"data":{"current_tick":1248,"finish_tick":1237,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15092}
+{"data":{"current_tick":1428,"finish_tick":1428,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":16594}
+{"data":{"current_tick":1609,"finish_tick":1608,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":18100}
+{"data":{"current_tick":1800,"finish_tick":1789,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19691}
+{"data":{"finish_tick":1934,"recipe_id":"wood_plank","start_tick":1814,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":19826}
+{"data":{"current_tick":1944,"finish_tick":1934,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":20891}
+{"data":{"current_tick":2064,"finish_tick":2064,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":21899}
+{"data":{"finish_tick":2676,"recipe_id":"stone_smelter","start_tick":2076,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":22007}
+{"data":{"current_tick":2678,"finish_tick":2676,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":27015}
+{"data":{"finish_tick":828,"recipe_id":"stone_brick","start_tick":648,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":9631}
+{"data":{"current_tick":828,"finish_tick":828,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":11124}
+{"data":{"current_tick":1008,"finish_tick":1008,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":12626}
+{"data":{"current_tick":1188,"finish_tick":1188,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":14124}
+{"data":{"current_tick":1368,"finish_tick":1368,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15619}
+{"data":{"finish_tick":1500,"recipe_id":"wood_plank","start_tick":1380,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":15720}
+{"data":{"current_tick":1500,"finish_tick":1500,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":16716}
+{"data":{"current_tick":1620,"finish_tick":1620,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":17716}
+{"data":{"finish_tick":2232,"recipe_id":"stone_smelter","start_tick":1632,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":17821}
+{"data":{"current_tick":2232,"finish_tick":2232,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":22807}
+{"data":{"finish_tick":1632,"recipe_id":"stone_brick","start_tick":1452,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":16116}
+{"data":{"current_tick":1632,"finish_tick":1632,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17608}
+{"data":{"current_tick":1812,"finish_tick":1812,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19105}
+{"data":{"current_tick":1992,"finish_tick":1992,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":20609}
+{"data":{"current_tick":2172,"finish_tick":2172,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":22105}
+{"data":{"finish_tick":2304,"recipe_id":"wood_plank","start_tick":2184,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":22212}
+{"data":{"current_tick":2304,"finish_tick":2304,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":23208}
+{"data":{"current_tick":2424,"finish_tick":2424,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":24209}
+{"data":{"finish_tick":3036,"recipe_id":"stone_smelter","start_tick":2436,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":24313}
+{"data":{"current_tick":3036,"finish_tick":3036,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":29305}
+{"data":{"finish_tick":1056,"recipe_id":"stone_brick","start_tick":876,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":11659}
+{"data":{"current_tick":1056,"finish_tick":1056,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13138}
+{"data":{"current_tick":1236,"finish_tick":1236,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":14637}
+{"data":{"current_tick":1417,"finish_tick":1416,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":16147}
+{"data":{"current_tick":1597,"finish_tick":1597,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17642}
+{"data":{"finish_tick":1728,"recipe_id":"wood_plank","start_tick":1608,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":17743}
+{"data":{"current_tick":1728,"finish_tick":1728,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":18745}
+{"data":{"current_tick":1849,"finish_tick":1848,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":19737}
+{"data":{"finish_tick":2460,"recipe_id":"stone_smelter","start_tick":1860,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":19842}
+{"data":{"current_tick":2461,"finish_tick":2460,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":24847}
+{"data":{"finish_tick":806,"recipe_id":"stone_brick","start_tick":626,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":9002}
+{"data":{"current_tick":818,"finish_tick":806,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":10571}
+{"data":{"current_tick":1009,"finish_tick":998,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":12170}
+{"data":{"current_tick":1189,"finish_tick":1189,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13663}
+{"data":{"current_tick":1369,"finish_tick":1369,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15174}
+{"data":{"finish_tick":1500,"recipe_id":"wood_plank","start_tick":1380,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":15274}
+{"data":{"current_tick":1500,"finish_tick":1500,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":16262}
+{"data":{"current_tick":1621,"finish_tick":1620,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":17277}
+{"data":{"finish_tick":2232,"recipe_id":"stone_smelter","start_tick":1632,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":17379}
+{"data":{"current_tick":2234,"finish_tick":2232,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":22376}
+{"data":{"finish_tick":888,"recipe_id":"stone_brick","start_tick":708,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":9684}
+{"data":{"current_tick":888,"finish_tick":888,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":11176}
+{"data":{"current_tick":1068,"finish_tick":1068,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":12679}
+{"data":{"current_tick":1248,"finish_tick":1248,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":14176}
+{"data":{"current_tick":1428,"finish_tick":1428,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15687}
+{"data":{"finish_tick":1560,"recipe_id":"wood_plank","start_tick":1440,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":15793}
+{"data":{"current_tick":1560,"finish_tick":1560,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":16788}
+{"data":{"current_tick":1680,"finish_tick":1680,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":17788}
+{"data":{"finish_tick":2292,"recipe_id":"stone_smelter","start_tick":1692,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":17896}
+{"data":{"current_tick":2292,"finish_tick":2292,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":22886}
+{"data":{"finish_tick":1057,"recipe_id":"stone_brick","start_tick":877,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":12429}
+{"data":{"current_tick":1058,"finish_tick":1057,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13929}
+{"data":{"current_tick":1249,"finish_tick":1238,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15526}
+{"data":{"current_tick":1429,"finish_tick":1429,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17019}
+{"data":{"current_tick":1622,"finish_tick":1609,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":18638}
+{"data":{"finish_tick":1752,"recipe_id":"wood_plank","start_tick":1632,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":18722}
+{"data":{"current_tick":1752,"finish_tick":1752,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":19712}
+{"data":{"current_tick":1873,"finish_tick":1872,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":20730}
+{"data":{"finish_tick":2485,"recipe_id":"stone_smelter","start_tick":1885,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":20839}
+{"data":{"current_tick":2485,"finish_tick":2485,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":25814}
+{"data":{"finish_tick":13812,"recipe_id":"iron_gear","start_tick":13632,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":118724}
+{"data":{"current_tick":13814,"finish_tick":13812,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":120225}
+{"data":{"current_tick":14005,"finish_tick":13994,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":121819}
+{"data":{"current_tick":14186,"finish_tick":14185,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":123324}
+{"data":{"finish_tick":14378,"recipe_id":"stone_brick","start_tick":14198,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":123432}
+{"data":{"current_tick":14378,"finish_tick":14378,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":124920}
+{"data":{"current_tick":14568,"finish_tick":14558,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":126511}
+{"data":{"finish_tick":15180,"recipe_id":"mining_drill","start_tick":14580,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":126629}
+{"data":{"current_tick":15182,"finish_tick":15180,"label":"Mining Drill","recipe_id":"mining_drill"},"event":"complete","ts":131631}
+{"data":{"finish_tick":64525,"recipe_id":"iron_gear","start_tick":64345,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":541341}
+{"data":{"current_tick":64526,"finish_tick":64525,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":542824}
+{"data":{"current_tick":64706,"finish_tick":64706,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":544332}
+{"data":{"current_tick":64896,"finish_tick":64886,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":545904}
+{"data":{"current_tick":65077,"finish_tick":65076,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":547417}
+{"data":{"finish_tick":65268,"recipe_id":"stone_brick","start_tick":65088,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":547526}
+{"data":{"current_tick":65268,"finish_tick":65268,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":549002}
+{"data":{"current_tick":65448,"finish_tick":65448,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":550515}
+{"data":{"finish_tick":66060,"recipe_id":"wind_generator","start_tick":65460,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":550637}
+{"data":{"current_tick":66060,"finish_tick":66060,"label":"Wind Generator","recipe_id":"wind_generator"},"event":"complete","ts":555606}
+{"data":{"finish_tick":67491,"recipe_id":"battery_cell","start_tick":67191,"ticks_per_second":120,"time_required":2.5},"event":"consume","ts":565060}
+{"data":{"current_tick":67502,"finish_tick":67491,"label":"Battery Cell","recipe_id":"battery_cell"},"event":"complete","ts":567620}
+{"data":{"finish_tick":67813,"recipe_id":"battery_cell","start_tick":67513,"ticks_per_second":120,"time_required":2.5},"event":"consume","ts":567742}
+{"data":{"current_tick":67824,"finish_tick":67813,"label":"Battery Cell","recipe_id":"battery_cell"},"event":"complete","ts":570313}
+{"data":{"finish_tick":3096,"recipe_id":"stone_brick","start_tick":2916,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":29586}
+{"data":{"current_tick":3096,"finish_tick":3096,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":31079}
+{"data":{"current_tick":3276,"finish_tick":3276,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":32582}
+{"data":{"current_tick":3456,"finish_tick":3456,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":34079}
+{"data":{"current_tick":3636,"finish_tick":3636,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":35582}
+{"data":{"finish_tick":3768,"recipe_id":"wood_plank","start_tick":3648,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":35683}
+{"data":{"current_tick":3768,"finish_tick":3768,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":36679}
+{"data":{"current_tick":3888,"finish_tick":3888,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":37679}
+{"data":{"finish_tick":4500,"recipe_id":"stone_smelter","start_tick":3900,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":37790}
+{"data":{"current_tick":4500,"finish_tick":4500,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":42782}
+{"data":{"finish_tick":4645,"recipe_id":"wood_plank","start_tick":4525,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":42772}
+{"data":{"current_tick":4645,"finish_tick":4645,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":43754}
+{"data":{"current_tick":4765,"finish_tick":4765,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":44759}
+{"data":{"finish_tick":5017,"recipe_id":"chest_wood","start_tick":4777,"ticks_per_second":120,"time_required":2.0},"event":"consume","ts":44868}
+{"data":{"current_tick":5017,"finish_tick":5017,"label":"Wooden Chest","recipe_id":"chest_wood"},"event":"complete","ts":46849}
+{"data":{"finish_tick":1118,"recipe_id":"wood_plank","start_tick":998,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":13695}
+{"data":{"current_tick":1118,"finish_tick":1118,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":14682}
+{"data":{"current_tick":1248,"finish_tick":1238,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":15757}
+{"data":{"finish_tick":1500,"recipe_id":"chest_wood","start_tick":1260,"ticks_per_second":120,"time_required":2.0},"event":"consume","ts":15874}
+{"data":{"current_tick":1501,"finish_tick":1500,"label":"Wooden Chest","recipe_id":"chest_wood"},"event":"complete","ts":17871}
+{"data":{"finish_tick":2234,"recipe_id":"stone_brick","start_tick":2054,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":21018}
+{"data":{"current_tick":2246,"finish_tick":2234,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":22592}
+{"data":{"current_tick":2426,"finish_tick":2426,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":24102}
+{"data":{"current_tick":2618,"finish_tick":2606,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":25709}
+{"data":{"current_tick":2798,"finish_tick":2798,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":27208}
+{"data":{"finish_tick":2929,"recipe_id":"wood_plank","start_tick":2809,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":27301}
+{"data":{"current_tick":2929,"finish_tick":2929,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":28294}
+{"data":{"current_tick":3049,"finish_tick":3049,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":29297}
+{"data":{"finish_tick":3661,"recipe_id":"stone_smelter","start_tick":3061,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":29413}
+{"data":{"current_tick":3661,"finish_tick":3661,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":34391}
+{"data":{"finish_tick":780,"recipe_id":"stone_brick","start_tick":600,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":8752}
+{"data":{"current_tick":780,"finish_tick":780,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":10242}
+{"data":{"current_tick":960,"finish_tick":960,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":11745}
+{"data":{"current_tick":1140,"finish_tick":1140,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13242}
+{"data":{"current_tick":1320,"finish_tick":1320,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":14745}
+{"data":{"finish_tick":1452,"recipe_id":"wood_plank","start_tick":1332,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":14850}
+{"data":{"current_tick":1452,"finish_tick":1452,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":15842}
+{"data":{"current_tick":1572,"finish_tick":1572,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":16842}
+{"data":{"finish_tick":2184,"recipe_id":"stone_smelter","start_tick":1584,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":16960}
+{"data":{"current_tick":2184,"finish_tick":2184,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":21945}
+{"data":{"finish_tick":840,"recipe_id":"stone_brick","start_tick":660,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":23729}
+{"data":{"current_tick":840,"finish_tick":840,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":25218}
+{"data":{"current_tick":1020,"finish_tick":1020,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":26721}
+{"data":{"current_tick":1200,"finish_tick":1200,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":28218}
+{"data":{"current_tick":1380,"finish_tick":1380,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":29721}
+{"data":{"finish_tick":1512,"recipe_id":"wood_plank","start_tick":1392,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":29826}
+{"data":{"current_tick":1512,"finish_tick":1512,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":30824}
+{"data":{"current_tick":1632,"finish_tick":1632,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":31807}
+{"data":{"finish_tick":2244,"recipe_id":"stone_smelter","start_tick":1644,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":31925}
+{"data":{"current_tick":2244,"finish_tick":2244,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":36915}
+{"data":{"finish_tick":830,"recipe_id":"stone_brick","start_tick":650,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":10556}
+{"data":{"current_tick":840,"finish_tick":830,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":12134}
+{"data":{"current_tick":1021,"finish_tick":1020,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":13625}
+{"data":{"current_tick":1202,"finish_tick":1201,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15139}
+{"data":{"current_tick":1394,"finish_tick":1382,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":16750}
+{"data":{"finish_tick":1525,"recipe_id":"wood_plank","start_tick":1405,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":16840}
+{"data":{"current_tick":1537,"finish_tick":1525,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":17924}
+{"data":{"current_tick":1670,"finish_tick":1657,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":19041}
+{"data":{"finish_tick":2282,"recipe_id":"stone_smelter","start_tick":1682,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":19158}
+{"data":{"current_tick":2282,"finish_tick":2282,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":24146}
+{"data":{"finish_tick":2413,"recipe_id":"wood_plank","start_tick":2293,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":24235}
+{"data":{"current_tick":2426,"finish_tick":2413,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":25338}
+{"data":{"finish_tick":2545,"recipe_id":"stone_brick","start_tick":2365,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":24867}
+{"data":{"current_tick":2557,"finish_tick":2545,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":26452}
+{"data":{"current_tick":2749,"finish_tick":2737,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":28059}
+{"data":{"current_tick":2941,"finish_tick":2929,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":29642}
+{"data":{"current_tick":3121,"finish_tick":3121,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":31147}
+{"data":{"finish_tick":3252,"recipe_id":"wood_plank","start_tick":3132,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":31256}
+{"data":{"current_tick":3254,"finish_tick":3252,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":32250}
+{"data":{"current_tick":3386,"finish_tick":3374,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":33353}
+{"data":{"finish_tick":3997,"recipe_id":"stone_smelter","start_tick":3397,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":33467}
+{"data":{"current_tick":3997,"finish_tick":3997,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":38449}
+{"data":{"finish_tick":1525,"recipe_id":"stone_brick","start_tick":1345,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":16775}
+{"data":{"current_tick":1527,"finish_tick":1525,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":18347}
+{"data":{"current_tick":1713,"finish_tick":1707,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":19959}
+{"data":{"current_tick":1897,"finish_tick":1893,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":21544}
+{"data":{"current_tick":2083,"finish_tick":2077,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":23155}
+{"data":{"finish_tick":2215,"recipe_id":"wood_plank","start_tick":2095,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":23268}
+{"data":{"current_tick":2221,"finish_tick":2215,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":24353}
+{"data":{"current_tick":2347,"finish_tick":2341,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":25444}
+{"data":{"finish_tick":2959,"recipe_id":"stone_smelter","start_tick":2359,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":25559}
+{"data":{"current_tick":2961,"finish_tick":2959,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":30743}
+{"data":{"finish_tick":2315,"recipe_id":"stone_brick","start_tick":2135,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":23454}
+{"data":{"current_tick":2320,"finish_tick":2315,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":25035}
+{"data":{"current_tick":2504,"finish_tick":2500,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":26640}
+{"data":{"current_tick":2689,"finish_tick":2684,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":28244}
+{"data":{"current_tick":2873,"finish_tick":2869,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":29840}
+{"data":{"finish_tick":3003,"recipe_id":"wood_plank","start_tick":2883,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":29942}
+{"data":{"current_tick":3012,"finish_tick":3003,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":31043}
+{"data":{"current_tick":3140,"finish_tick":3132,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":32145}
+{"data":{"finish_tick":3750,"recipe_id":"stone_smelter","start_tick":3150,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":32261}
+{"data":{"current_tick":3750,"finish_tick":3750,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":37425}
+{"data":{"finish_tick":895,"recipe_id":"stone_brick","start_tick":715,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":11002}
+{"data":{"current_tick":907,"finish_tick":895,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":12696}
+{"data":{"current_tick":1089,"finish_tick":1087,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":14296}
+{"data":{"current_tick":1272,"finish_tick":1269,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":15903}
+{"data":{"current_tick":1452,"finish_tick":1452,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":17489}
+{"data":{"finish_tick":1585,"recipe_id":"wood_plank","start_tick":1465,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":17602}
+{"data":{"current_tick":1591,"finish_tick":1585,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":18701}
+{"data":{"current_tick":1716,"finish_tick":1711,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":19795}
+{"data":{"finish_tick":2326,"recipe_id":"stone_smelter","start_tick":1726,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":19887}
+{"data":{"current_tick":2330,"finish_tick":2326,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":25206}
+{"data":{"finish_tick":7931,"recipe_id":"stone_brick","start_tick":7751,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":75714}
+{"data":{"current_tick":7938,"finish_tick":7931,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":77312}
+{"data":{"current_tick":8125,"finish_tick":8118,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":78926}
+{"data":{"current_tick":8308,"finish_tick":8305,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":80507}
+{"data":{"current_tick":8498,"finish_tick":8488,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":82144}
+{"data":{"finish_tick":8624,"recipe_id":"wood_plank","start_tick":8504,"ticks_per_second":120,"time_required":1.0},"event":"consume","ts":82205}
+{"data":{"current_tick":8638,"finish_tick":8624,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":83343}
+{"data":{"current_tick":8763,"finish_tick":8758,"label":"Wood Plank","recipe_id":"wood_plank"},"event":"complete","ts":84421}
+{"data":{"finish_tick":9374,"recipe_id":"stone_smelter","start_tick":8774,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":84533}
+{"data":{"current_tick":9374,"finish_tick":9374,"label":"Stone Smelter","recipe_id":"stone_smelter"},"event":"complete","ts":89697}
+{"data":{"finish_tick":32382,"recipe_id":"iron_gear","start_tick":32202,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":283561}
+{"data":{"current_tick":32386,"finish_tick":32382,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":285120}
+{"data":{"current_tick":32574,"finish_tick":32566,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":286707}
+{"data":{"current_tick":32761,"finish_tick":32754,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":288304}
+{"data":{"current_tick":32950,"finish_tick":32941,"label":"Iron Gear Wheel","recipe_id":"iron_gear"},"event":"complete","ts":289927}
+{"data":{"finish_tick":33138,"recipe_id":"stone_brick","start_tick":32958,"ticks_per_second":120,"time_required":1.5},"event":"consume","ts":290003}
+{"data":{"current_tick":33150,"finish_tick":33138,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":291618}
+{"data":{"current_tick":33336,"finish_tick":33330,"label":"Stone Brick","recipe_id":"stone_brick"},"event":"complete","ts":293212}
+{"data":{"finish_tick":33947,"recipe_id":"wind_generator","start_tick":33347,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":293328}
+{"data":{"current_tick":33950,"finish_tick":33947,"label":"Wind Generator","recipe_id":"wind_generator"},"event":"complete","ts":298426}
+{"data":{"finish_tick":37403,"recipe_id":"mini_power_cell","start_tick":36803,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":322639}
+{"data":{"current_tick":37410,"finish_tick":37403,"label":"Mini Power Cell","recipe_id":"mini_power_cell"},"event":"complete","ts":327722}
+{"data":{"finish_tick":38021,"recipe_id":"mini_power_cell","start_tick":37421,"ticks_per_second":120,"time_required":5.0},"event":"consume","ts":327841}
+{"data":{"current_tick":38028,"finish_tick":38021,"label":"Mini Power Cell","recipe_id":"mini_power_cell"},"event":"complete","ts":332900}

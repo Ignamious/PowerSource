@@ -20,9 +20,10 @@
 	"power_role": "CONSUMER",
 	"power_req": 417,
 	"cell_powered": true,
+	"cell_slots": 1,
 	"rotatable": true,
 	"has_input": true,
-	"input_slots": 1,
+	"input_slots": 0,
 	"has_output": true,
 	"output_slots": 1,
 	"is_miner": true,
@@ -33,7 +34,7 @@
 	"animated": false,
 	"animations": {},
 	"hand_craftable": true,
-	"craft_time": 3.0,
+	"craft_time": 5.0,
 	"recipe": {
 	  "inputs": {
 		"iron_plate": 3,
@@ -44,8 +45,8 @@
 		"mining_drill": 1
 	  }
 	},
-	"craft_tab": "Logistics",
-	"row": 4,
+	"craft_tab": "Mining",
+	"row": 1,
 	"col": 1
   },
   "electric_mining_drill": {
@@ -68,6 +69,7 @@
 	"power_role": "CONSUMER",
 	"power_req": 1667,
 	"cell_powered": true,
+	"cell_slots": 2,
 	"rotatable": true,
 	"has_input": true,
 	"input_slots": 1,
@@ -94,7 +96,7 @@
 	},
 	"craft_tab": "Mining",
 	"row": 1,
-	"col": 1
+	"col": 2
   },
   "oil_driller": {
 	"name": "Oil Driller",
@@ -150,7 +152,7 @@
 	},
 	"craft_tab": "Mining",
 	"row": 1,
-	"col": 2
+	"col": 3
   },
   "water_pump": {
 	"name": "Water Pump",
@@ -318,6 +320,7 @@
 	"power_role": "CONSUMER",
 	"power_req": 180000,
 	"cell_powered": true,
+	"cell_slots": 3,
 	"has_input": true,
 	"has_output": true,
 	"input_slots": 2,
@@ -368,6 +371,8 @@
 	"power_role": "CONSUMER",
 	"power_req": 75000,
 	"cell_powered": true,
+	"cell_slots": 3,
+	"craft_type": "Assembler",
 	"has_input": true,
 	"has_output": true,
 	"input_slots": 3,
@@ -417,6 +422,8 @@
 	"power_role": "CONSUMER",
 	"power_req": 150000,
 	"cell_powered": true,
+	"cell_slots": 6,
+	"craft_type": "Assembler",
 	"has_input": true,
 	"has_output": true,
 	"input_slots": 4,
@@ -466,6 +473,8 @@
 	"power_role": "CONSUMER",
 	"power_req": 375000,
 	"cell_powered": true,
+	"cell_slots": 9,
+	"craft_type": "Assembler",
 	"has_input": true,
 	"has_output": true,
 	"input_slots": 6,
@@ -520,6 +529,7 @@
 	"output_slots": 2,
 	"fluid_in": true,
 	"fluid_out": true,
+	"craft_type": "Chemical Plant",
 	"requires_research": "chemical_engineering",
 	"sprite": "res://assets/sprites/buildings/chemical_plant.png",
 	"sprite_fallback": "res://assets/sprites/generic_building.png",
@@ -570,6 +580,7 @@
 	"output_slots": 3,
 	"fluid_in": true,
 	"fluid_out": true,
+	"craft_type": "Refinery",
 	"requires_research": "advanced_oil_processing",
 	"sprite": "res://assets/sprites/buildings/oil_refinery.png",
 	"sprite_fallback": "res://assets/sprites/generic_building.png",
@@ -1863,6 +1874,7 @@
 	"power_role": "CONSUMER",
 	"power_req": 10,
 	"cell_powered": true,
+	"cell_slots": 1,
 	"input_slots": 1,
 	"has_input": true,
 	"has_output": false,
@@ -1914,6 +1926,7 @@
 	"power_role": "CONSUMER",
 	"power_req": 60,
 	"cell_powered": true,
+	"cell_slots": 1,
 	"input_slots": 1,
 	"has_input": true,
 	"has_output": false,
@@ -1966,6 +1979,7 @@
 	"power_role": "CONSUMER",
 	"power_req": 200,
 	"cell_powered": true,
+	"cell_slots": 2,
 	"input_slots": 2,
 	"has_input": true,
 	"has_output": false,
@@ -2017,6 +2031,7 @@
 	"power_role": "CONSUMER",
 	"power_req": 1000,
 	"cell_powered": true,
+	"cell_slots": 4,
 	"input_slots": 4,
 	"has_input": true,
 	"has_output": false,

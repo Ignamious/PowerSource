@@ -33,10 +33,10 @@ extends CanvasLayer
 enum VisState { UNEXPLORED = 0, EXPLORED = 1, LIVE = 2 }
 
 ## Seconds a chunk stays LIVE after player/radar leaves before fading to EXPLORED
-const FADE_DELAY    := 5.0
+const FADE_DELAY    := 10.0
 
 ## Alpha of the semi-transparent overlay shown over EXPLORED chunks (0=clear, 1=opaque)
-const EXPLORED_ALPHA := 0.25
+const EXPLORED_ALPHA := 0.50
 
 ## Tile radius around the player that is considered LIVE (matches HUD minimap TILE_RADIUS)
 const LIVE_TILE_RADIUS := 20
@@ -45,7 +45,7 @@ const LIVE_TILE_RADIUS := 20
 const DRAW_RADIUS   := 10
 
 ## Tile and chunk size (must match ChunkManager)
-const TILE_SIZE     := 64
+const TILE_SIZE     := 32
 const CHUNK_SIZE    := 32
 
 # ─────────────────────────────────────────────
@@ -278,7 +278,7 @@ class _FogRenderNode extends Node2D:
 				match vis:
 					FogOfWar.VisState.UNEXPLORED:
 						draw_rect(Rect2(world_x, world_y, sz, sz),
-							Color(0.05, 0.05, 0.05, 0.95))
+							Color(0.0, 0.0, 0.0, 1.0))
 					FogOfWar.VisState.EXPLORED:
 						draw_rect(Rect2(world_x, world_y, sz, sz),
 							Color(0.0, 0.0, 0.0, FogOfWar.EXPLORED_ALPHA))

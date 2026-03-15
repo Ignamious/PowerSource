@@ -219,7 +219,7 @@ func _make_equip_slot_btn(slot_id: String, label: String) -> Button:
 	## Drag support: drag out to unequip; accept drops to equip
 	var slot_cap := slot_id
 	btn.set_drag_forwarding(
-		func(_pos: Vector2) -> Variant: return _get_equip_slot_drag_data(slot_cap),
+		func(_pos: Vector2) -> Variant: return _get_equip_slot_drag_data(slot_cap, btn),
 		func(_pos: Vector2, data: Variant) -> bool: return _can_drop_on_equip(slot_cap, data),
 		func(_pos: Vector2, data: Variant) -> void: _drop_on_equip(slot_cap, data)
 	)
@@ -266,27 +266,21 @@ func _make_section_label(text: String) -> Label:
 # ─────────────────────────────────────────────
 
 ## Called when starting a drag from an occupied equip slot.
-func _get_equip_slot_drag_data(slot_id: String) -> Variant:
+func _get_equip_slot_drag_data(slot_id: String, control: Control) -> Variant:
 	if _player == null:
 		return null
 	var equipped_id: String = _player.equipped.get(slot_id, "")
 	if equipped_id.is_empty():
 		return null
 	var def: Dictionary = GameData.get_item(equipped_id)
-	var preview := ColorRect.new()
-	preview.color = def.get("color", C_EQUIP_BG)
+	var tex: Texture2D = GameData.load_texture(def.get("icon", ""), def.get("icon_fallback", ""))
+	var preview := TextureRect.new()
+	preview.texture = tex
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.custom_minimum_size = Vector2(44, 44)
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var lbl := Label.new()
-	lbl.text = def.get("name", equipped_id).left(10)
-	lbl.add_theme_font_size_override("font_size", 9)
-	lbl.add_theme_color_override("font_color", Color.WHITE)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment   = VERTICAL_ALIGNMENT_CENTER
-	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	preview.add_child(lbl)
-	set_drag_preview(preview)
+	control.set_drag_preview(preview)
 	return {"type": "equip_slot", "slot_id": slot_id, "item_id": equipped_id}
 
 ## Returns true if the drag payload can be equipped in slot_id.

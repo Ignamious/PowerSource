@@ -114,7 +114,7 @@ func tick(delta: float, sun_intensity: float) -> void:
 	for nid in _networks:
 		var net: PowerNetwork = _networks[nid]
 		var satisfaction := net.get_satisfaction()
-		EventBus.power_network_changed.emit(nid, net.total_supply, net.total_demand)
+		EventBus.call_deferred("emit_signal", "power_network_changed", nid, net.total_supply, net.total_demand)
 
 # ─────────────────────────────────────────────
 # BUILDING REGISTRATION
